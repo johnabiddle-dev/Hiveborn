@@ -316,11 +316,11 @@ export default function HivebornShop() {
                 key={photo.src}
                 src={photo.src}
                 alt={photo.alt}
-                width={800}
-                height={600}
+                width={720}
+                height={960}
                 loading="lazy"
                 decoding="async"
-                className="aspect-[4/3] w-full object-cover rounded-2xl border border-red-900/10"
+                className="aspect-[3/4] w-full object-cover object-center rounded-2xl border border-red-900/10"
               />
             ))}
           </div>

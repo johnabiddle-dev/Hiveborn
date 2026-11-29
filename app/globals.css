@@ -1,8 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fbf6ee;
+  --foreground: #1c1917;
+  --hb-red: #7a1f2b;
+  --hb-red-deep: #5e1721;
+  --hb-evergreen: #1c3a2e;
+  --hb-gold: #b0893e;
+  --hb-cream: #fbf6ee;
 }
 
 @theme inline {
@@ -12,15 +17,39 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+.hb-btn {
+  background-color: var(--hb-red);
+  color: var(--hb-cream);
+}
+
+.hb-btn:hover {
+  background-color: var(--hb-red-deep);
+}
+
+.holiday-hero {
+  background-color: var(--hb-evergreen);
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.7) 1px, transparent 1.4px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.35) 1px, transparent 1.5px);
+  background-size: 140px 160px, 90px 110px;
+  background-position: 0 0, 40px 20px;
+  color: var(--hb-cream);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .holiday-hero {
+    animation: hb-snow 32s linear infinite;
+  }
+}
+
+@keyframes hb-snow {
+  to {
+    background-position: 0 160px, 40px 130px;
+  }
 }

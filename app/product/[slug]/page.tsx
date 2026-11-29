@@ -88,6 +88,12 @@ export default async function ProductPage({ params }: Props) {
               {bundleOfferLabel(product)}. Each set of {product.bundle.quantity} in your cart is {formatPriceCents(product.bundle.price)}; any jars beyond a full set stay {formatPriceCents(product.price)} each.
             </p>
           )}
+          {product.kind === 'honey' && (
+            <div className="mt-4 rounded-2xl border border-red-900/15 bg-[#fbf6ee] px-4 py-3">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-red-900">{COPY.christmasBadge}</p>
+              <p className="text-sm text-zinc-700 mt-1 leading-relaxed">{COPY.christmasBanner} {COPY.christmasBannerDetail}</p>
+            </div>
+          )}
           <p className="text-zinc-700 mt-5 leading-relaxed">{product.description}</p>
           {accessory ? (
             <p className="text-sm text-zinc-600 mt-5 leading-relaxed bg-amber-50 border border-amber-200 rounded-2xl p-4">

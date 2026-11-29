@@ -42,9 +42,9 @@ export function HiveActionSection() {
     <section
       id="hive-action"
       aria-labelledby="hive-action-heading"
-      className="border-y border-amber-300 bg-amber-50"
+      className="border-y border-[#1c3a2e]/15 bg-[#f7f1e6]"
     >
-      <div className="grid h-52 grid-cols-6 grid-rows-2 gap-1 bg-amber-200 sm:h-72 lg:h-[28rem]">
+      <div className="grid h-52 grid-cols-6 grid-rows-2 gap-1 bg-[#1c3a2e] sm:h-72 lg:h-[28rem]">
         {HIVE_ACTION_PHOTOS.map((photo) => (
           <img
             key={photo.src}
@@ -60,12 +60,12 @@ export function HiveActionSection() {
       </div>
 
       <div className="mx-auto max-w-6xl px-6 py-8 sm:py-12">
-        <p className="text-center text-xs font-semibold uppercase tracking-[0.18em] text-amber-950">
+        <p className="text-center text-xs font-semibold uppercase tracking-[0.18em] text-[#7a1f2b]">
           New Market, Virginia
         </p>
         <h2
           id="hive-action-heading"
-          className="mx-auto mt-2 max-w-3xl text-balance text-center text-3xl font-semibold tracking-tighter text-zinc-950 sm:text-5xl"
+          className="mx-auto mt-2 max-w-3xl text-balance text-center text-3xl font-semibold tracking-tighter text-[#1c3a2e] sm:text-5xl"
         >
           {HIVE_ACTION_HEADING}
         </h2>
@@ -80,9 +80,9 @@ export function HiveActionSection() {
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex min-h-14 items-center gap-3 rounded-2xl border-2 border-amber-500 bg-white px-4 py-3 text-left shadow-sm transition hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-950 active:scale-[0.985]"
+              className="flex min-h-14 items-center gap-3 rounded-2xl border-2 border-[#b0893e] bg-white px-4 py-3 text-left shadow-sm transition hover:bg-[#fbf6ee] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1c3a2e] active:scale-[0.985]"
             >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-black">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#1c3a2e] text-[#fbf6ee]">
                 <SocialGlyph id={link.id} />
               </span>
               <span className="min-w-0">
@@ -101,7 +101,7 @@ export function HiveActionSection() {
             href={HIVE_ACTION_PREFERRED_SOURCE.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center justify-center px-2 text-sm font-medium text-amber-950 underline decoration-amber-700 underline-offset-4 hover:decoration-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-950"
+            className="inline-flex min-h-11 items-center justify-center px-2 text-sm font-medium text-[#7a1f2b] underline decoration-[#b0893e] underline-offset-4 hover:decoration-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1c3a2e]"
           >
             {HIVE_ACTION_PREFERRED_SOURCE.label}
             <span className="sr-only"> (opens in a new tab)</span>

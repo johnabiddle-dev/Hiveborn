@@ -47,7 +47,7 @@ test('cart, checkout, and success show contact at the top of the order step', ()
 
 test('homepage source puts the honey and order buttons before the phone CTA', () => {
   const src = readFileSync(new URL('../app/page.tsx', import.meta.url), 'utf8');
-  const jsx = src.slice(src.indexOf('min-h-screen bg-white'));
+  const jsx = src.slice(src.indexOf('min-h-screen'));
   const productsAt = jsx.indexOf('id="products"');
   const ctaAt = jsx.indexOf('<PickupConversionCta');
   assert.ok(productsAt > 0, 'products section missing');

@@ -100,6 +100,12 @@ export default function CartPage() {
         ))}
       </div>
 
+      {plan.hasHoneyItems && (
+        <p className="text-sm text-red-900 leading-relaxed mb-6">
+          {COPY.christmasBanner} {COPY.christmasBannerDetail}
+        </p>
+      )}
+
       <div className="flex justify-between text-2xl font-semibold mb-8">
         <div>Total</div>
         <div>{formatPriceCents(totalCents)}</div>
@@ -107,7 +113,7 @@ export default function CartPage() {
 
       <Link
         href="/checkout"
-        className="block text-center bg-black text-white py-4 rounded-2xl font-semibold text-lg"
+        className="hb-btn block text-center py-4 rounded-2xl font-semibold text-lg"
       >
         Continue to Checkout
       </Link>

@@ -48,7 +48,7 @@ export default function AddToCartButton({ product }: { product: Product }) {
     <button
       type="button"
       onClick={addToCart}
-      className="w-full bg-black text-white py-3 rounded-2xl font-medium flex items-center justify-center gap-2 hover:bg-zinc-800 active:scale-[0.985] transition-all"
+      className="hb-btn w-full py-3 rounded-2xl font-medium flex items-center justify-center gap-2 active:scale-[0.985] transition-all"
     >
       <Plus size={16} /> {added ? 'Added — going to cart' : 'Add to Cart'}
     </button>

@@ -55,7 +55,7 @@ export function OrderContactBanner() {
     <div
       role="region"
       aria-label="Questions about your order"
-      className="sticky top-0 z-30 border-b border-amber-200 bg-amber-50/95 backdrop-blur"
+      className="sticky top-0 z-30 border-b border-[#b0893e] bg-[#fbf6ee]/95 backdrop-blur"
     >
       <div className="max-w-6xl mx-auto px-6 py-3">
         <OrderContactStrip />
@@ -68,7 +68,7 @@ export function StickyMobilePickupBar() {
   const showContact = useShowOrderContact();
 
   return (
-    <div className="fixed bottom-0 inset-x-0 z-40 md:hidden border-t border-amber-600 bg-amber-500 text-black text-sm font-medium pb-[env(safe-area-inset-bottom)]">
+    <div className="fixed bottom-0 inset-x-0 z-40 md:hidden border-t border-[#b0893e] bg-[#7a1f2b] text-[#fbf6ee] text-sm font-medium pb-[env(safe-area-inset-bottom)]">
       <div className="max-w-6xl mx-auto px-4 py-2 flex items-center justify-center gap-2">
         <Link href="/#products" className="underline underline-offset-2">
           {showContact ? 'Order' : 'Shop the honey'}

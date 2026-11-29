@@ -65,7 +65,7 @@ export const PRODUCTS: Product[] = [
     name: 'Hive Fresh Honey 10 oz Gift Set — half-pint mason jar',
     price: 1500,
     description:
-      'Gift set: an 8 oz mason jar filled with 10 oz of honey by weight, packed in a gift bag with a wooden dipper. Fresh, hand-harvested from the hive.',
+      'Gift set: an 8 oz mason jar filled with 10 oz of honey by weight, packed in a gift bag with a wooden dipper. A ready office or hostess gift. Fresh, hand-harvested from the hive.',
     image: '/images/hero-8oz-web.jpg',
     cardImage: '/images/hero-8oz-square.jpg',
     inStock: true,
@@ -78,7 +78,7 @@ export const PRODUCTS: Product[] = [
     name: 'Hive Fresh Honey 20 oz Gift Set — pint mason jar',
     price: 2500,
     description:
-      'Gift set: a 16 oz mason jar filled with 20 oz of honey by weight, packed in a gift bag with a wooden dipper. Fresh, hand-harvested from the hive.',
+      'Gift set: a 16 oz mason jar filled with 20 oz of honey by weight, packed in a gift bag with a wooden dipper. The generous jar when the gift should be the big one. Fresh, hand-harvested from the hive.',
     image: '/images/hero-pint-web.jpg',
     cardImage: '/images/hero-pint-square.jpg',
     inStock: true,
@@ -92,7 +92,7 @@ export const PRODUCTS: Product[] = [
     price: 700,
     bundle: { quantity: 3, price: 1800 },
     description:
-      'Taste-size raw, unfiltered honey for a stocking stuffer, party favor, or small gift. A 1.5 oz hexagon jar filled with 2 oz of honey by weight, gold lid, black oval Unfiltered Honey label, packed in a gold organza drawstring bag. A wooden dipper is not included.',
+      'Taste-size raw, unfiltered honey for a stocking stuffer, party favor, office gift, or small thank-you. A 1.5 oz hexagon jar filled with 2 oz of honey by weight, gold lid, black oval Unfiltered Honey label, packed in a gold organza drawstring bag. $7 each, or three for $18. A wooden dipper is not included.',
     image: '/images/two-oz-gift-main.jpg',
     cardImage: '/images/two-oz-gift-main.jpg',
     photos: [

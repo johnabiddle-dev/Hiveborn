@@ -10,7 +10,7 @@ export function PickupConversionCta({
 }) {
   return (
     <div
-      className={`rounded-2xl border-2 border-amber-500 bg-amber-50 ${compact ? 'p-3' : 'p-4'} ${className}`}
+      className={`rounded-2xl border-2 border-[#b0893e] bg-white ${compact ? 'p-3' : 'p-4'} ${className}`}
     >
       <p className={`${compact ? 'text-sm' : 'text-sm sm:text-base'} font-medium text-zinc-800 leading-relaxed`}>
         {withPickupCopyLinks(COPY.conversionCta)}
@@ -18,13 +18,13 @@ export function PickupConversionCta({
       <div className={`flex flex-col sm:flex-row gap-2 ${compact ? 'mt-2.5' : 'mt-3'}`}>
         <a
           href={`tel:${CONTACT_PHONE_TEL}`}
-          className="inline-flex items-center justify-center rounded-xl bg-black text-white px-4 py-2 text-sm font-medium hover:bg-zinc-800"
+          className="hb-btn inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-medium"
         >
           Text {CONTACT_PHONE}
         </a>
         <a
           href={`mailto:${CONTACT_EMAIL}`}
-          className="inline-flex items-center justify-center rounded-xl border border-zinc-300 bg-white text-zinc-900 px-4 py-2 text-sm font-medium hover:bg-zinc-50"
+          className="inline-flex items-center justify-center rounded-xl border border-[#1c3a2e] bg-[#fbf6ee] text-[#1c3a2e] px-4 py-2 text-sm font-medium hover:bg-white"
         >
           Email {CONTACT_EMAIL}
         </a>
@@ -49,7 +49,7 @@ export function OrderContactStrip({
       <div className="flex flex-wrap gap-2 shrink-0">
         <a
           href={`tel:${CONTACT_PHONE_TEL}`}
-          className="inline-flex items-center justify-center rounded-xl bg-black text-white px-3 py-1.5 text-sm font-medium hover:bg-zinc-800"
+          className="hb-btn inline-flex items-center justify-center rounded-xl px-3 py-1.5 text-sm font-medium"
         >
           Text {CONTACT_PHONE}
         </a>

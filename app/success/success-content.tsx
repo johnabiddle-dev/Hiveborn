@@ -159,7 +159,7 @@ export default function SuccessContent() {
 
       <Link
         href="/"
-        className="inline-block bg-black text-white px-8 py-3 rounded-2xl font-medium"
+        className="hb-btn inline-block px-8 py-3 rounded-2xl font-medium"
       >
         Back to Shop
       </Link>

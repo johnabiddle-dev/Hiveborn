@@ -36,8 +36,8 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-white text-zinc-950 pb-12 md:pb-0">
-        <nav className="border-b">
+      <body className="min-h-full flex flex-col bg-[#fbf6ee] text-[#1c1917] pb-12 md:pb-0">
+        <nav className="border-b border-[#b0893e] bg-[#1c3a2e] text-[#fbf6ee]">
           <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
             <Link href="/" className="flex items-center gap-2 min-w-0">
               <img
@@ -60,7 +60,7 @@ export default function RootLayout({
         {children}
         <Analytics />
         <StickyMobilePickupBar />
-        <footer className="border-t mt-auto py-8 text-xs text-zinc-500">
+        <footer className="border-t border-[#b0893e] mt-auto bg-[#1c3a2e] py-8 text-xs text-[#f4efe4]">
           <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               {COPY.footerPickup}{' '}
@@ -70,7 +70,9 @@ export default function RootLayout({
               <div className="mt-1">{COPY.footerHoney}</div>
             </div>
             <div className="flex flex-col items-start sm:items-end gap-3">
-              <PreferredSourceButton />
+              <div className="rounded-xl bg-white px-3 py-2 text-zinc-800">
+                <PreferredSourceButton />
+              </div>
               <span className="flex items-center gap-4">
                 <SocialLinks />
               </span>

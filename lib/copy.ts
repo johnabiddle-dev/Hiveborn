@@ -21,8 +21,8 @@ export const ORDER_CONTACT_BANNER = `Questions while you order? ${PICKUP_CONTACT
 
 /** Customer-facing pickup + shipping copy. Pickup is order-online; John texts the address and time after the order — not walk-in. */
 export const COPY = {
-  metaTitle: 'Hiveborn — Raw honey from New Market, VA',
-  metaDescription: `Raw, unfiltered honey from New Market, Virginia. ${PICKUP_OR_SHIP_TAGLINE} Questions? ${PICKUP_CONTACT}.`,
+  metaTitle: 'Christmas at Hiveborn',
+  metaDescription: `Christmas at Hiveborn. Raw, unfiltered honey from New Market, Virginia. ${PICKUP_OR_SHIP_TAGLINE} Questions? ${PICKUP_CONTACT}.`,
   heroSub: 'Local, raw, unfiltered honey from New Market, Virginia.',
   heroPickup: CONVERSION_CTA,
   conversionCta: CONVERSION_CTA,
@@ -98,4 +98,25 @@ export const COPY = {
   giftSetNote:
     'Hive Fresh honey is sold as a gift set: mason jar of honey, gift bag, and wooden dipper.',
   kitchenBadge: 'Kitchen add-on',
+  christmasKicker: 'Christmas at Hiveborn',
+  christmasBanner:
+    'Every order is a surprise: some jars come with a special Christmas charm and a red holiday gift bag.',
+  christmasBannerDetail:
+    'Any honey jar can be a lucky one — 20 oz, 10 oz, or 2 oz. No extra cost, and you can’t choose the charm. Order to find out what you get.',
+  christmasBadge: 'Christmas charm surprise',
+  christmasStripHeading: 'Charms you might find',
+  christmasStripCaption:
+    'Lucky jars get a special Christmas charm and a red holiday gift bag. Not every jar has one, and the design is a surprise.',
+  christmasGiftLine: 'Stocking stuffers from $7, office gifts by the handful, and a jar for any budget.',
+  giftGuideHeading: 'Gift Guide',
+  giftGuideIntro:
+    'Office gifts, stocking stuffers, and a jar for any budget. The only multi-jar price is three 2 oz jars for $18.',
+  officeGiftsTitle: 'Office gifts',
+  officeGiftsBody:
+    'Coworkers, teams, and clients. Buy several 2 oz jars ($7 each, or 3 for $18) or 10 oz gift sets ($15). There is no other bulk discount.',
+  stockingTitle: 'Stocking stuffers',
+  stockingBody: 'The 2 oz honey gift jar is $7, or three for $18.',
+  budgetTitle: 'A jar for any budget',
+  budgetBody:
+    '$7, $18, $15, or $25. The Christmas charm and red holiday gift bag are a surprise on any size, not a separate charge.',
 };

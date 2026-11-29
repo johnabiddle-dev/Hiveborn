@@ -10,7 +10,7 @@ import {
 /**
  * publisher.js scans once, when it executes, for this attribute.
  * Pass a string: React removes boolean `true` on unknown attributes and warns.
- * The footer is white, so the button uses Google's light theme.
+ * The button sits on a white chip in the footer, so it uses Google's light theme.
  */
 const preferredSourceHostProps = {
   'google-add-preferred-source-btn': '',

@@ -157,7 +157,12 @@ export default function Checkout() {
     <div className="max-w-2xl mx-auto px-6 py-12">
       <h1 className="text-4xl font-semibold tracking-tighter mb-2">Checkout</h1>
       <p className="text-sm text-zinc-600 mb-2">{withPickupCopyLinks(COPY.checkoutIntro)}</p>
-      <p className="text-sm text-zinc-600 mb-8">{COPY.giftSetNote}</p>
+      <p className={`text-sm text-zinc-600 ${plan.hasHoneyItems ? 'mb-2' : 'mb-8'}`}>{COPY.giftSetNote}</p>
+      {plan.hasHoneyItems && (
+        <p className="text-sm text-red-900 leading-relaxed mb-8">
+          {COPY.christmasBanner} {COPY.christmasBannerDetail}
+        </p>
+      )}
 
       {plan.isSplitFulfillment && (
         <div className="mb-8 rounded-3xl border-2 border-amber-500 bg-amber-50 p-4 text-sm text-zinc-800">
@@ -335,7 +340,7 @@ export default function Checkout() {
       <button
         onClick={handleCheckout}
         disabled={isLoading || honeyBlocked || continentalBlocked}
-        className="w-full bg-black text-white py-4 rounded-2xl font-semibold text-lg disabled:opacity-70 active:bg-zinc-800"
+        className="hb-btn w-full py-4 rounded-2xl font-semibold text-lg disabled:opacity-70"
       >
         {isLoading ? 'Processing...' : payLabel}
       </button>

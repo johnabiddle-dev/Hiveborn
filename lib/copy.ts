@@ -109,14 +109,13 @@ export const COPY = {
     'Lucky jars get a special Christmas charm and a red holiday gift bag. Not every jar has one, and the design is a surprise.',
   christmasGiftLine: 'Stocking stuffers from $7, office gifts by the handful, and a jar for any budget.',
   giftGuideHeading: 'Gift Guide',
-  giftGuideIntro:
-    'Office gifts, stocking stuffers, and a jar for any budget. The only multi-jar price is three 2 oz jars for $18.',
+  giftGuideIntro: 'Office gifts, stocking stuffers, and a jar for any budget.',
   officeGiftsTitle: 'Office gifts',
   officeGiftsBody:
-    'Coworkers, teams, and clients. Buy several 2 oz jars ($7 each, or 3 for $18) or 10 oz gift sets ($15). There is no other bulk discount.',
+    'Treat coworkers, teams, and clients: a stack of 2 oz jars ($7, or 3 for $18) or 10 oz gift sets ($15).',
   stockingTitle: 'Stocking stuffers',
   stockingBody: 'The 2 oz honey gift jar is $7, or three for $18.',
   budgetTitle: 'A jar for any budget',
   budgetBody:
-    '$7, $18, $15, or $25. The Christmas charm and red holiday gift bag are a surprise on any size, not a separate charge.',
+    '$7 2 oz jar, $18 three-pack, $15 10 oz, $25 20 oz. Every order could be a lucky one with a Christmas charm and red gift bag.',
 };

@@ -55,6 +55,7 @@ test('homepage renders the hive action section directly under the hero', () => {
   assert.match(html, /\$25\.00/);
   assert.match(html, /\$15\.00/);
   assert.match(html, /Add to Cart/);
+  assert.equal((html.match(/Christmas charm surprise/g) ?? []).length, 3);
 
   const section = renderToStaticMarkup(<HiveActionSection />);
   assert.match(section, new RegExp(HIVE_ACTION_SUBLINE));

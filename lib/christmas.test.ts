@@ -49,14 +49,13 @@ test('gift guide names office gifts, stocking stuffers, and the four jar prices'
     COPY.budgetBody,
   ].join('\n');
   assert.match(text, /Office gifts/);
-  assert.match(text, /coworkers, teams, and clients/i);
+  assert.match(text, /Treat coworkers, teams, and clients/);
   assert.match(text, /Stocking stuffers/);
-  assert.match(text, /\$7/);
-  assert.match(text, /3 for \$18|three for \$18|Three 2 oz|three 2 oz jars for \$18/i);
-  assert.match(text, /\$15/);
-  assert.match(text, /\$25/);
-  assert.match(text, /no other bulk discount/i);
+  assert.match(text, /\$7 2 oz jar, \$18 three-pack, \$15 10 oz, \$25 20 oz/);
+  assert.match(text, /3 for \$18/);
+  assert.match(text, /Every order could be a lucky one with a Christmas charm and red gift bag/);
   assert.match(text, /A jar for any budget/);
+  assert.doesNotMatch(text, /only multi-jar price|no other bulk discount/i);
   assert.doesNotMatch(text, /6\s*oz|dozen|case price|percent off/i);
   assert.equal(COPY.metaTitle, 'Christmas at Hiveborn');
 });

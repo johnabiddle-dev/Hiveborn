@@ -70,7 +70,7 @@ function ProductCard({
           alt={product.name}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
         />
-        {product.kind === 'honey' && (
+        {product.kind === 'honey' && product.inStock && (
           <span className="absolute bottom-3 left-3 z-10 bg-red-900 text-amber-50 text-[11px] font-semibold px-2.5 py-1 rounded-full">
             {COPY.christmasBadge}
           </span>

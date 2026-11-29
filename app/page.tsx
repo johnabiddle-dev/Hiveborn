@@ -6,7 +6,6 @@ import { track } from '@vercel/analytics';
 import { ShoppingCart, Plus, X } from 'lucide-react';
 import {
   ACCESSORY_PRODUCTS,
-  FEATURED_PRODUCT_ID,
   HONEY_PRODUCTS,
   HOUSE_PRODUCTS,
   Product,
@@ -37,31 +36,22 @@ interface CartItem extends Product {
 
 function ProductCard({
   product,
-  featured,
   onAdd,
 }: {
   product: Product;
-  featured?: boolean;
   onAdd: (product: Product) => void;
 }) {
   const accessory = product.kind === 'accessory';
   return (
-    <div
-      className={`group rounded-3xl overflow-hidden bg-white flex flex-col ${featured ? 'border-2 border-[#b0893e] md:col-span-2 lg:col-span-1' : 'border border-[#1c3a2e]/15'}`}
-    >
+    <div className="group rounded-3xl overflow-hidden bg-white flex flex-col border border-[#1c3a2e]/15">
       <Link href={productPath(product)} className="aspect-[4/3] bg-zinc-100 overflow-hidden relative block">
-        {featured && (
-          <span className="absolute top-3 left-3 z-10 bg-amber-500 text-black text-[11px] font-semibold px-2.5 py-1 rounded-full">
-            Our spicy jar
-          </span>
-        )}
         {accessory && (
           <span className="absolute top-3 left-3 z-10 bg-zinc-800 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full">
             {COPY.kitchenBadge}
           </span>
         )}
         {!product.inStock && (
-          <span className={`absolute top-3 z-10 bg-zinc-800 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full ${featured || accessory ? 'right-3' : 'left-3'}`}>
+          <span className={`absolute top-3 z-10 bg-zinc-800 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full ${accessory ? 'right-3' : 'left-3'}`}>
             {unavailableLabel(product)}
           </span>
         )}
@@ -292,7 +282,7 @@ export default function HivebornShop() {
         <h2 className="text-xl font-semibold tracking-tight text-[#1c3a2e] text-center">About the farm</h2>
         <HolidayRule />
         <p>
-          We keep bees in New Market, Virginia, and harvest by hand. The honey is raw and unfiltered. Hive Fresh honey is sold as a gift set: mason jar of honey, gift bag, and wooden dipper. Reaper Infused Hot Honey is our spicy jar. {PICKUP_OR_SHIP_TAGLINE} Pickup in {PICKUP_LOCATION} is free. {PICKUP_TEXT_NOTE} Honey orders ship inside Virginia only. Summer Lotion and Honey Dippers ship continental US.
+          We keep bees in New Market, Virginia, and harvest by hand. The honey is raw and unfiltered. Hive Fresh honey is sold as a gift set: mason jar of honey, gift bag, and wooden dipper. {PICKUP_OR_SHIP_TAGLINE} Pickup in {PICKUP_LOCATION} is free. {PICKUP_TEXT_NOTE} Honey orders ship inside Virginia only. Summer Lotion and Honey Dippers ship continental US.
         </p>
       </div>
 
@@ -303,12 +293,11 @@ export default function HivebornShop() {
           Carefully crafted from the hive. {COPY.giftSetNote}
         </p>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {HONEY_PRODUCTS.map((product) => (
             <ProductCard
               key={product.id}
               product={product}
-              featured={product.id === FEATURED_PRODUCT_ID}
               onAdd={addToCart}
             />
           ))}

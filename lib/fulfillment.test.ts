@@ -72,7 +72,7 @@ test('accessories cannot ship to Alaska', () => {
   assert.equal(check.ok, false);
 });
 
-test('out-of-stock Reaper cannot resolve', () => {
+test('archived hot honey cannot resolve', () => {
   const resolved = resolveCartItems([{ id: 4, quantity: 1 }]);
   assert.equal(resolved.ok, false);
 });

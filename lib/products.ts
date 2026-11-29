@@ -37,14 +37,14 @@ export interface Product {
   amazonAsin?: string;
   /** When false, the SKU is unpublished: no shop card, no product page, not checkoutable. */
   published?: boolean;
+  /** Hidden from the shop and checkout, with the record kept so it can be restored. */
+  archived?: boolean;
 }
 
-export const HONEY_PRODUCT_IDS = [2, 3, 4, 9]; // 10 oz gift set, 20 oz gift set, Reaper, 2 oz gift jar
+export const HONEY_PRODUCT_IDS = [2, 3, 9]; // 10 oz gift set, 20 oz gift set, 2 oz gift jar. Id 4 is archived hot honey.
 /** 2 oz gift jar. Id 8 stays unused — it was the retired 6 oz hex set. */
 export const TWO_OZ_GIFT_JAR_ID = 9;
 export const ACCESSORY_PRODUCT_IDS = [6, 7];
-export const FEATURED_PRODUCT_ID = 4;
-
 // Products from https://www.hiveborn.com
 // Images now served locally from /public/images/ (copied from ~/Desktop/Hiveborn Images/)
 export const PRODUCTS: Product[] = [
@@ -56,8 +56,10 @@ export const PRODUCTS: Product[] = [
     description: '1/2 pint of spicy reaper-infused hot honey for a sweet kick.',
     image: '/images/hot-honey.png',
     inStock: false,
+    archived: true,
     kind: 'honey',
     fulfillment: 'pickup_or_va_ship',
+    // Archived: hot honey cannot legally be sold. Hidden from the shop, product page, and checkout. Restore by clearing archived.
   },
   {
     id: 2,
@@ -177,7 +179,7 @@ export const PRODUCTS: Product[] = [
 ];
 
 export function isPublished(product: Product | undefined): product is Product {
-  return product != null && product.published !== false;
+  return product != null && product.published !== false && product.archived !== true;
 }
 
 export function getProductById(id: number): Product | undefined {

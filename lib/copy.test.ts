@@ -117,9 +117,11 @@ test('catalog guards stay in place', () => {
   assert.equal(getProductById(3)?.inStock, true);
   assert.equal(isPurchasable(2), true);
   assert.equal(isPurchasable(3), true);
+  assert.equal(getProductById(4)?.archived, true);
   assert.equal(getProductById(4)?.inStock, false);
   assert.equal(isPurchasable(4), false);
-  assert.equal(unavailableLabel(getProductById(4)!), COPY.comingSoon);
+  assert.equal(HONEY_PRODUCTS.some((product) => product.id === 4), false);
+  assert.equal(PUBLISHED_PRODUCTS.some((product) => /reaper|hot honey/i.test(product.name)), false);
   // Retired 6 oz / $12 hex gift set (former id 8) is gone from the public catalog.
   assert.equal(getProductById(8), undefined);
   assert.equal(isPurchasable(8), false);

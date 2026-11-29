@@ -47,8 +47,8 @@ export const HIVE_ACTION_PHOTOS = [
     className: 'col-span-4 row-span-2',
   },
   {
-    src: '/images/hot-honey.png',
-    alt: 'A hand holding a bottle of Hiveborn reaper-infused hot honey up against a bright sky.',
+    src: '/images/two-oz-gift-view-2.jpg',
+    alt: 'Three small jars of Hiveborn unfiltered honey in gold organza bags on a porch rail, with hills behind them.',
     className: 'col-span-2 row-span-1',
   },
   {

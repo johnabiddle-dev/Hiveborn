@@ -30,13 +30,13 @@ test('hive action photos are existing farm photos and not the 6 oz set', () => {
   const srcs = HIVE_ACTION_PHOTOS.map((photo) => photo.src);
   assert.deepEqual(srcs, [
     '/images/hero-pint-web.jpg',
-    '/images/hot-honey.png',
+    '/images/two-oz-gift-view-2.jpg',
     '/images/hero-8oz-web.jpg',
   ]);
   for (const photo of HIVE_ACTION_PHOTOS) {
     assert.equal(photo.alt.trim().length > 20, true);
     assert.doesNotMatch(photo.src, /6oz|6-oz|hex/i);
-    assert.doesNotMatch(photo.alt, /6 oz|stock|illustration/i);
+    assert.doesNotMatch(photo.alt, /6 oz|stock|illustration|reaper|hot honey|spicy/i);
   }
 });
 
@@ -56,6 +56,7 @@ test('homepage renders the hive action section directly under the hero', () => {
   assert.match(html, /\$15\.00/);
   assert.match(html, /Add to Cart/);
   assert.equal((html.match(/Christmas charm surprise/g) ?? []).length, 3);
+  assert.doesNotMatch(html, /reaper|spicy jar|hot honey/i);
 
   const section = renderToStaticMarkup(<HiveActionSection />);
   assert.match(section, new RegExp(HIVE_ACTION_SUBLINE));

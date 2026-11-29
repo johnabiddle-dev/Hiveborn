@@ -54,6 +54,18 @@ test('honey-only shipping still requires Virginia', () => {
   assert.equal(validateShipDestination(plan, 'VA').ok, true);
 });
 
+test('2 oz gift jars are honey and still ship inside Virginia only', () => {
+  const plan = planFulfillment([{ id: 9, quantity: 4 }], false);
+  assert.equal(plan.hasHoneyItems, true);
+  assert.equal(plan.honeyShips, true);
+  assert.equal(plan.shippedJarCount, 4);
+  assert.equal(validateShipDestination(plan, 'CA').ok, false);
+  assert.equal(validateShipDestination(plan, 'VA').ok, true);
+  const pickup = planFulfillment([{ id: 9, quantity: 4 }], true);
+  assert.equal(pickup.honeyHousePickup, true);
+  assert.equal(pickup.shippedJarCount, 0);
+});
+
 test('accessories cannot ship to Alaska', () => {
   const plan = planFulfillment([{ id: 7 }], false);
   const check = validateShipDestination(plan, 'AK');

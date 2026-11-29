@@ -12,6 +12,10 @@ import {
   Product,
   isPurchasable,
   unavailableLabel,
+  bundleCartNote,
+  bundleOfferLabel,
+  formatPriceCents,
+  itemTotalCents,
   productPath,
   productShipNote,
   withCatalogFields,
@@ -39,7 +43,7 @@ function ProductCard({
   const accessory = product.kind === 'accessory';
   return (
     <div
-      className={`group rounded-3xl overflow-hidden bg-white flex flex-col ${featured ? 'border-2 border-amber-500 md:col-span-2 lg:col-span-2' : 'border'}`}
+      className={`group rounded-3xl overflow-hidden bg-white flex flex-col ${featured ? 'border-2 border-amber-500 md:col-span-2 lg:col-span-1' : 'border'}`}
     >
       <Link href={productPath(product)} className="aspect-[4/3] bg-zinc-100 overflow-hidden relative block">
         {featured && (
@@ -71,8 +75,11 @@ function ProductCard({
             </Link>
           </h3>
           <p className="text-2xl font-medium mt-1 tracking-tighter">
-            ${(product.price / 100).toFixed(2)}
+            {formatPriceCents(product.price)}
           </p>
+          {bundleOfferLabel(product) && (
+            <p className="text-sm font-medium text-amber-800 mt-1">{bundleOfferLabel(product)}</p>
+          )}
           <p className="text-sm text-zinc-600 mt-3 leading-relaxed">{product.description}</p>
           <p className="text-xs text-zinc-500 mt-3">{withPickupCopyLinks(productShipNote(product.id))}</p>
         </div>
@@ -151,10 +158,7 @@ export default function HivebornShop() {
     setCart((current) => current.filter((item) => item.id !== id));
   };
 
-  const cartTotal = cart.reduce(
-    (sum, item) => sum + (item.price * item.quantity) / 100,
-    0
-  );
+  const cartTotalCents = cart.reduce((sum, item) => sum + itemTotalCents(item), 0);
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const cartPlan = planFulfillment(cart, true);
@@ -283,7 +287,10 @@ export default function HivebornShop() {
                         <div className="font-medium">{item.name}</div>
                         <div className="text-xs text-zinc-500 mt-0.5">{item.description}</div>
                         <div className="text-xs text-amber-800 mt-0.5">{lineFulfillmentLabel(item.id, cartPlan)}</div>
-                        <div className="text-sm text-zinc-600">${(item.price / 100).toFixed(2)} each</div>
+                        <div className="text-sm text-zinc-600">{formatPriceCents(item.price)} each</div>
+                        {bundleCartNote(item) && (
+                          <div className="text-xs text-amber-800 mt-0.5">{bundleCartNote(item)}</div>
+                        )}
 
                         <div className="flex items-center gap-3 mt-2">
                           <button onClick={() => updateQuantity(item.id, item.quantity - 1)} className="border w-8 h-8 flex items-center justify-center rounded active:bg-zinc-100">-</button>
@@ -293,7 +300,7 @@ export default function HivebornShop() {
                         </div>
                       </div>
                       <div className="font-medium text-right">
-                        ${((item.price * item.quantity) / 100).toFixed(2)}
+                        {formatPriceCents(itemTotalCents(item))}
                       </div>
                     </div>
                   ))}
@@ -302,7 +309,7 @@ export default function HivebornShop() {
                 <div className="p-6 border-t">
                   <div className="flex justify-between text-lg font-semibold mb-6">
                     <div>Total</div>
-                    <div>${cartTotal.toFixed(2)}</div>
+                    <div>{formatPriceCents(cartTotalCents)}</div>
                   </div>
                   <Link
                     href="/checkout"

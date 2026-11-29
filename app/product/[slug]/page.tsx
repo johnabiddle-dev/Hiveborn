@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { PickupConversionCta } from '@/app/pickup-conversion-cta';
 import { COPY } from '@/lib/copy';
 import { withPickupCopyLinks } from '@/lib/pickup-maps-link';
-import { getPublishedProductBySlug, PUBLISHED_PRODUCTS, unavailableLabel } from '@/lib/products';
+import { bundleOfferLabel, formatPriceCents, getPublishedProductBySlug, PUBLISHED_PRODUCTS, unavailableLabel } from '@/lib/products';
 import AddToCartButton from './add-to-cart-button';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -47,12 +47,26 @@ export default async function ProductPage({ params }: Props) {
       </p>
 
       <div className="grid md:grid-cols-2 gap-10 items-start">
-        <div className="aspect-[4/3] bg-zinc-100 rounded-3xl overflow-hidden border">
-          <img
-            src={product.cardImage ?? product.image}
-            alt={product.name}
-            className="w-full h-full object-cover"
-          />
+        <div>
+          <div className="aspect-[4/3] bg-zinc-100 rounded-3xl overflow-hidden border">
+            <img
+              src={product.image}
+              alt={product.photos?.[0]?.alt ?? product.name}
+              className="w-full h-full object-cover"
+            />
+          </div>
+          {product.photos && product.photos.length > 1 && (
+            <div className="grid grid-cols-3 gap-2 mt-3">
+              {product.photos.map((photo) => (
+                <img
+                  key={photo.src}
+                  src={photo.src}
+                  alt={photo.alt}
+                  className="aspect-[4/3] w-full object-cover rounded-2xl border"
+                />
+              ))}
+            </div>
+          )}
         </div>
         <div>
           {accessory && (
@@ -67,8 +81,13 @@ export default async function ProductPage({ params }: Props) {
           )}
           <h1 className="text-3xl sm:text-4xl font-semibold tracking-tighter">{product.name}</h1>
           <p className="text-2xl font-medium mt-2 tracking-tighter">
-            ${(product.price / 100).toFixed(2)}
+            {formatPriceCents(product.price)}
           </p>
+          {product.bundle && bundleOfferLabel(product) && (
+            <p className="text-sm font-medium text-amber-800 mt-1">
+              {bundleOfferLabel(product)}. Each set of {product.bundle.quantity} in your cart is {formatPriceCents(product.bundle.price)}; any jars beyond a full set stay {formatPriceCents(product.price)} each.
+            </p>
+          )}
           <p className="text-zinc-700 mt-5 leading-relaxed">{product.description}</p>
           {accessory ? (
             <p className="text-sm text-zinc-600 mt-5 leading-relaxed bg-amber-50 border border-amber-200 rounded-2xl p-4">
@@ -85,7 +104,7 @@ export default async function ProductPage({ params }: Props) {
           <p className="text-xs text-zinc-500 mt-4">
             {accessory
               ? withPickupCopyLinks('Questions about honey pickup still go to johnabiddle@gmail.com / 540-400-4586. This lid ships from a supplier, not from the house.')
-              : COPY.giftSetNote}
+              : (product.footnote ?? COPY.giftSetNote)}
           </p>
           {!accessory && <PickupConversionCta compact className="mt-4" />}
         </div>

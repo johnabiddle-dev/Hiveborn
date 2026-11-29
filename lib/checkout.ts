@@ -1,5 +1,5 @@
 import { planFulfillment, type FulfillmentPlan } from '@/lib/fulfillment';
-import { PRODUCTS, Product, isPublished } from '@/lib/products';
+import { PRODUCTS, Product, cartSubtotalCents, chargeParts, isPublished } from '@/lib/products';
 
 export const MAX_QUANTITY_PER_ITEM = 99;
 
@@ -85,17 +85,19 @@ export function calculateDropshipCents(accessoryLineCount: number): number {
   return 1100 + (accessoryLineCount - 1) * 400;
 }
 
-export function subtotalCents(items: Array<{ price: number; quantity: number }>): number {
-  return items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+export function subtotalCents(items: Array<{ id: number; price: number; quantity: number }>): number {
+  return cartSubtotalCents(items);
 }
 
 export function toStripeLineItems(resolvedItems: ResolvedItem[]): StripeLineItem[] {
-  return resolvedItems.map((i) => ({
-    price_data: {
-      currency: 'usd',
-      product_data: { name: i.name, description: i.description },
-      unit_amount: i.price,
-    },
-    quantity: i.quantity,
-  }));
+  return resolvedItems.flatMap((item) =>
+    chargeParts(item).map((part) => ({
+      price_data: {
+        currency: 'usd' as const,
+        product_data: { name: `${item.name}${part.nameSuffix}`, description: item.description },
+        unit_amount: part.unitCents,
+      },
+      quantity: part.quantity,
+    }))
+  );
 }

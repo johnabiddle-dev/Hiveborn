@@ -125,6 +125,16 @@ test('catalog guards stay in place', () => {
   assert.equal(isPurchasable(8), false);
   assert.equal(HONEY_PRODUCTS.some((product) => product.id === 8 || /6\s*oz/i.test(product.name) || product.price === 1200), false);
   assert.equal(PUBLISHED_PRODUCTS.some((product) => /6\s*oz/i.test(product.name) || product.price === 1200), false);
+  const twoOz = getProductById(9);
+  assert.equal(twoOz?.name, '2 oz Honey Gift Jar');
+  assert.equal(twoOz?.price, 700);
+  assert.equal(twoOz?.inStock, true);
+  assert.equal(isPurchasable(9), true);
+  assert.equal(twoOz?.kind, 'honey');
+  assert.equal(twoOz?.fulfillment, 'pickup_or_va_ship');
+  assert.equal(twoOz?.bundle?.quantity, 3);
+  assert.equal(twoOz?.bundle?.price, 1800);
+  assert.equal(HONEY_PRODUCTS.some((product) => product.id === 9), true);
   assert.equal(getProductById(6)?.published, false);
   assert.equal(getProductById(7)?.published, false);
   assert.equal(ACCESSORY_PRODUCTS.length, 0);

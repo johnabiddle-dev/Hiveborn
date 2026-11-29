@@ -11,7 +11,7 @@ import {
   planFulfillment,
   validateShipDestination,
 } from '@/lib/fulfillment';
-import { isPurchasable, withCatalogFields } from '@/lib/products';
+import { bundleCartNote, cartSubtotalCents, formatPriceCents, isPurchasable, itemTotalCents, withCatalogFields } from '@/lib/products';
 import { withPickupCopyLinks } from '@/lib/pickup-maps-link';
 import { US_STATES } from '@/lib/us-states';
 import { formatCents, shippingQuotes } from '@/lib/shipping';
@@ -42,10 +42,7 @@ export default function Checkout() {
   const router = useRouter();
 
   const plan = planFulfillment(cart, isPickup);
-  const productsTotalCents = cart.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0
-  );
+  const productsTotalCents = cartSubtotalCents(cart);
   // Preview only — the server recomputes everything. Hiveborn shipping is chosen on
   // the Stripe page (USPS Ground Advantage default, or Priority Mail) by jar count.
   const quotes = shippingQuotes(plan.shippedJarCount, productsTotalCents);
@@ -184,8 +181,11 @@ export default function Checkout() {
                 <div className="text-xs text-zinc-500 mt-0.5">{item.description}</div>
               )}
               <div className="text-xs text-amber-800 mt-0.5">{lineFulfillmentLabel(item.id, plan)}</div>
+              {bundleCartNote(item) && (
+                <div className="text-xs text-amber-800 mt-0.5">{bundleCartNote(item)}</div>
+              )}
             </div>
-            <div>${((item.price * item.quantity) / 100).toFixed(2)}</div>
+            <div>{formatPriceCents(itemTotalCents(item))}</div>
           </div>
         ))}
         <div className="flex justify-between text-sm pt-2">

@@ -3,6 +3,17 @@ import { COPY } from '@/lib/copy';
 export type ProductKind = 'honey' | 'house' | 'accessory';
 export type Fulfillment = 'pickup_or_va_ship' | 'pickup_or_us_ship' | 'dropship';
 
+/** Multi-buy price. Each full set of `quantity` costs `price` cents; leftover jars stay at the unit price. */
+export interface BundleDeal {
+  quantity: number;
+  price: number;
+}
+
+export interface ProductPhoto {
+  src: string;
+  alt: string;
+}
+
 export interface Product {
   id: number;
   slug: string;
@@ -11,6 +22,12 @@ export interface Product {
   description: string;
   image: string; // URL or path — primary / web crop
   cardImage?: string; // optional square crop for shop cards and cart thumbs
+  /** Extra views on the product page. `image` stays the main photo. */
+  photos?: ProductPhoto[];
+  /** Replaces the shared Hive Fresh dipper footnote on this product page. */
+  footnote?: string;
+  /** When set, sets of `bundle.quantity` are priced at `bundle.price` instead of unit × count. */
+  bundle?: BundleDeal;
   inStock: boolean;
   /** When true (and inStock is false), the SKU shows "Sold out" instead of "Coming soon". */
   soldOut?: boolean;
@@ -22,7 +39,9 @@ export interface Product {
   published?: boolean;
 }
 
-export const HONEY_PRODUCT_IDS = [2, 3, 4]; // 10 oz gift set, 20 oz gift set, Reaper Infused Hot Honey 1/2 pint
+export const HONEY_PRODUCT_IDS = [2, 3, 4, 9]; // 10 oz gift set, 20 oz gift set, Reaper, 2 oz gift jar
+/** 2 oz gift jar. Id 8 stays unused — it was the retired 6 oz hex set. */
+export const TWO_OZ_GIFT_JAR_ID = 9;
 export const ACCESSORY_PRODUCT_IDS = [6, 7];
 export const FEATURED_PRODUCT_ID = 4;
 
@@ -62,6 +81,35 @@ export const PRODUCTS: Product[] = [
       'Gift set: a 16 oz mason jar filled with 20 oz of honey by weight, packed in a gift bag with a wooden dipper. Fresh, hand-harvested from the hive.',
     image: '/images/hero-pint-web.jpg',
     cardImage: '/images/hero-pint-square.jpg',
+    inStock: true,
+    kind: 'honey',
+    fulfillment: 'pickup_or_va_ship',
+  },
+  {
+    id: TWO_OZ_GIFT_JAR_ID,
+    slug: 'two-oz-honey-gift-jar',
+    name: '2 oz Honey Gift Jar',
+    price: 700,
+    bundle: { quantity: 3, price: 1800 },
+    description:
+      'Taste-size raw, unfiltered honey for a stocking stuffer, party favor, or small gift. A 1.5 oz hexagon jar filled with 2 oz of honey by weight, gold lid, black oval Unfiltered Honey label, packed in a gold organza drawstring bag. A wooden dipper is not included.',
+    image: '/images/two-oz-gift-main.jpg',
+    cardImage: '/images/two-oz-gift-main.jpg',
+    photos: [
+      {
+        src: '/images/two-oz-gift-main.jpg',
+        alt: 'Three 2 oz hexagon jars of unfiltered honey with gold lids in gold organza bags on a porch rail, mountain view behind them. A wooden dipper is visible in the left bag in this photo and is not included.',
+      },
+      {
+        src: '/images/two-oz-gift-view-2.jpg',
+        alt: 'Three 2 oz honey gift jars in gold organza bags lined up on a white porch rail overlooking hills. A wooden dipper is visible in the left bag in this photo and is not included.',
+      },
+      {
+        src: '/images/two-oz-gift-view-3.jpg',
+        alt: 'Three small hexagon jars of unfiltered honey in gold organza bags on a porch rail with a wide mountain view. A wooden dipper is visible in the left bag in this photo and is not included.',
+      },
+    ],
+    footnote: 'The wooden dipper visible in the photos is not included.',
     inStock: true,
     kind: 'honey',
     fulfillment: 'pickup_or_va_ship',
@@ -187,6 +235,82 @@ export function withCatalogFields<T extends { id: number }>(item: T): T {
     kind: product.kind,
     fulfillment: product.fulfillment,
   };
+}
+
+export function formatPriceCents(cents: number): string {
+  return `$${(cents / 100).toFixed(2)}`;
+}
+
+/** Shop label such as "3 for $18". Whole-dollar deals omit the cents. */
+export function bundleOfferLabel(product: Pick<Product, 'bundle'> | undefined): string | null {
+  const bundle = product?.bundle;
+  if (!bundle || bundle.quantity < 2) return null;
+  const dollars = bundle.price / 100;
+  const shown = Number.isInteger(dollars) ? `$${dollars.toFixed(0)}` : formatPriceCents(bundle.price);
+  return `${bundle.quantity} for ${shown}`;
+}
+
+export interface PricedQuantity {
+  id: number;
+  price: number;
+  quantity: number;
+}
+
+export interface ChargePart {
+  /** Appended to the product name on a Stripe line, e.g. " (3 for $18)". */
+  nameSuffix: string;
+  unitCents: number;
+  quantity: number;
+}
+
+/**
+ * Split a cart line into the amounts Stripe should charge.
+ * Unit price always comes from the catalog when the id is known.
+ * A bundle deal bills full sets at the set price and leftover jars at the unit price.
+ */
+export function chargeParts(item: PricedQuantity): ChargePart[] {
+  const product = getProductById(item.id);
+  const unit = product?.price ?? item.price;
+  const bundle = product?.bundle;
+  if (!bundle || bundle.quantity < 2 || item.quantity < bundle.quantity) {
+    return [{ nameSuffix: '', unitCents: unit, quantity: item.quantity }];
+  }
+  const sets = Math.floor(item.quantity / bundle.quantity);
+  const remainder = item.quantity % bundle.quantity;
+  const offer = bundleOfferLabel(product);
+  const parts: ChargePart[] = [
+    {
+      nameSuffix: offer ? ` (${offer})` : '',
+      unitCents: bundle.price,
+      quantity: sets,
+    },
+  ];
+  if (remainder > 0) {
+    parts.push({ nameSuffix: '', unitCents: unit, quantity: remainder });
+  }
+  return parts;
+}
+
+export function itemTotalCents(item: PricedQuantity): number {
+  return chargeParts(item).reduce((sum, part) => sum + part.unitCents * part.quantity, 0);
+}
+
+export function cartSubtotalCents(items: PricedQuantity[]): number {
+  return items.reduce((sum, item) => sum + itemTotalCents(item), 0);
+}
+
+/** Short cart/checkout note so a 3-for-$18 line is obvious next to the total. */
+export function bundleCartNote(item: PricedQuantity): string | null {
+  const product = getProductById(item.id);
+  const offer = bundleOfferLabel(product);
+  if (!product?.bundle || !offer) return null;
+  const sets = Math.floor(item.quantity / product.bundle.quantity);
+  const remainder = item.quantity % product.bundle.quantity;
+  if (sets <= 0) return offer;
+  const setLabel = sets === 1 ? offer : `${sets} sets · ${offer}`;
+  if (remainder === 0) return setLabel;
+  const extras = remainder === 1 ? '1 extra' : `${remainder} extras`;
+  return `${setLabel}, plus ${extras} at ${formatPriceCents(product.price)}`;
 }
 
 export function productShipNote(id: number): string {

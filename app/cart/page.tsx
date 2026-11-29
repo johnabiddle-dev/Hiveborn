@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { COPY } from '@/lib/copy';
 import { lineFulfillmentLabel, planFulfillment } from '@/lib/fulfillment';
 import { withPickupCopyLinks } from '@/lib/pickup-maps-link';
-import { isPurchasable, withCatalogFields } from '@/lib/products';
+import { bundleCartNote, formatPriceCents, isPurchasable, itemTotalCents, withCatalogFields } from '@/lib/products';
 
 interface CartItem {
   id: number;
@@ -47,7 +47,7 @@ export default function CartPage() {
     localStorage.setItem('hiveborn-cart', JSON.stringify(updated));
   };
 
-  const total = cart.reduce((sum, item) => sum + (item.price * item.quantity) / 100, 0);
+  const totalCents = cart.reduce((sum, item) => sum + itemTotalCents(item), 0);
   const plan = planFulfillment(cart, true);
 
   if (cart.length === 0) {
@@ -82,7 +82,10 @@ export default function CartPage() {
               <div className="font-semibold">{item.name}</div>
               <div className="text-xs text-zinc-500 mt-1">{item.description}</div>
               <div className="text-xs text-amber-800 mt-1">{lineFulfillmentLabel(item.id, plan)}</div>
-              <div className="text-sm text-zinc-600 mt-1">${(item.price / 100).toFixed(2)}</div>
+              <div className="text-sm text-zinc-600 mt-1">{formatPriceCents(item.price)} each</div>
+              {bundleCartNote(item) && (
+                <div className="text-xs text-amber-800 mt-1">{bundleCartNote(item)}</div>
+              )}
               <div className="flex items-center gap-4 mt-3 text-sm">
                 <button onClick={() => updateQuantity(item.id, item.quantity - 1)} className="px-2 border rounded">-</button>
                 <span>{item.quantity}</span>
@@ -91,7 +94,7 @@ export default function CartPage() {
               </div>
             </div>
             <div className="font-medium text-right">
-              ${((item.price * item.quantity) / 100).toFixed(2)}
+              {formatPriceCents(itemTotalCents(item))}
             </div>
           </div>
         ))}
@@ -99,7 +102,7 @@ export default function CartPage() {
 
       <div className="flex justify-between text-2xl font-semibold mb-8">
         <div>Total</div>
-        <div>${total.toFixed(2)}</div>
+        <div>{formatPriceCents(totalCents)}</div>
       </div>
 
       <Link

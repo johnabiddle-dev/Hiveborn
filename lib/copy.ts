@@ -107,15 +107,15 @@ export const COPY = {
   christmasStripHeading: 'Charms you might find',
   christmasStripCaption:
     'Lucky jars get a special Christmas charm and a red holiday gift bag. Not every jar has one, and the design is a surprise.',
-  christmasGiftLine: 'Stocking stuffers from $7, office gifts by the handful, and a jar for any budget.',
+  christmasGiftLine: 'Stocking stuffers from $7, office gifts by the handful, and a sweet treat for everyone on your list.',
   giftGuideHeading: 'Gift Guide',
-  giftGuideIntro: 'Office gifts, stocking stuffers, and a jar for any budget.',
+  giftGuideIntro: 'Office gifts, stocking stuffers, and a sweet treat for anyone.',
   officeGiftsTitle: 'Office gifts',
   officeGiftsBody:
     'Treat coworkers, teams, and clients: a stack of 2 oz jars ($7, or 3 for $18) or 10 oz gift sets ($15).',
   stockingTitle: 'Stocking stuffers',
   stockingBody: 'The 2 oz honey gift jar is $7, or three for $18.',
-  budgetTitle: 'A jar for any budget',
-  budgetBody:
-    '$7 2 oz jar, $18 three-pack, $15 10 oz, $25 20 oz. Every order could be a lucky one with a Christmas charm and red gift bag.',
+  anySizeTitle: 'A gift of any size for anyone',
+  anySizeBody:
+    'Everybody loves local honey: $7 2 oz jar, $18 three-pack, $15 10 oz, $25 20 oz. Every order could be a lucky one with a Christmas charm and red gift bag.',
 };

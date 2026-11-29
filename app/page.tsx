@@ -149,8 +149,8 @@ function GiftGuide({ onAdd }: { onAdd: (product: Product, quantity?: number) => 
           </div>
         </div>
         <div className="rounded-3xl border border-[#b0893e] bg-white p-5">
-          <h3 className="font-semibold text-lg text-[#1c3a2e]">{COPY.budgetTitle}</h3>
-          <p className="text-sm text-zinc-600 mt-2 leading-relaxed">{COPY.budgetBody}</p>
+          <h3 className="font-semibold text-lg text-[#1c3a2e]">{COPY.anySizeTitle}</h3>
+          <p className="text-sm text-zinc-600 mt-2 leading-relaxed">{COPY.anySizeBody}</p>
           <ul className="mt-4 space-y-2">
             {ladder.map((step) => (
               <li key={`${step.product.id}-${step.quantity}`} className="flex items-center gap-2">

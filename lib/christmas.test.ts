@@ -45,16 +45,23 @@ test('gift guide names office gifts, stocking stuffers, and the four jar prices'
     COPY.officeGiftsBody,
     COPY.stockingTitle,
     COPY.stockingBody,
-    COPY.budgetTitle,
-    COPY.budgetBody,
+    COPY.anySizeTitle,
+    COPY.anySizeBody,
   ].join('\n');
   assert.match(text, /Office gifts/);
   assert.match(text, /Treat coworkers, teams, and clients/);
   assert.match(text, /Stocking stuffers/);
+  assert.match(text, /sweet treat for everyone on your list/);
+  assert.match(text, /sweet treat for anyone/);
+  assert.match(text, /A gift of any size for anyone/);
+  assert.match(text, /Everybody loves local honey/);
   assert.match(text, /\$7 2 oz jar, \$18 three-pack, \$15 10 oz, \$25 20 oz/);
   assert.match(text, /3 for \$18/);
   assert.match(text, /Every order could be a lucky one with a Christmas charm and red gift bag/);
-  assert.match(text, /A jar for any budget/);
+  assert.doesNotMatch(text, /budget/i);
+  for (const value of Object.values(COPY)) {
+    if (typeof value === 'string') assert.doesNotMatch(value, /budget/i);
+  }
   assert.doesNotMatch(text, /only multi-jar price|no other bulk discount/i);
   assert.doesNotMatch(text, /6\s*oz|dozen|case price|percent off/i);
   assert.equal(COPY.metaTitle, 'Christmas at Hiveborn');

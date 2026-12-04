@@ -1,13 +1,37 @@
 @import "tailwindcss";
 
-:root {
+/*
+ * Palette. The active season sets data-season on <html> (see lib/season.ts).
+ * Christmas: deep evergreen, cranberry, honey gold, cream.
+ * Evergreen: the logo's near-black and honey gold on warm cream, with sage.
+ */
+:root,
+[data-season="christmas"] {
   --background: #fbf6ee;
   --foreground: #1c1917;
-  --hb-red: #7a1f2b;
-  --hb-red-deep: #5e1721;
-  --hb-evergreen: #1c3a2e;
-  --hb-gold: #b0893e;
+  --hb-ink: #1a1714;
+  --hb-red: #8a1c2b;
+  --hb-red-deep: #6b1421;
+  --hb-evergreen: #173a2b;
+  --hb-evergreen-deep: #0f2a1f;
+  --hb-gold: #c9962e;
+  --hb-gold-soft: #f0d78c;
   --hb-cream: #fbf6ee;
+  --hb-paper: #f6eddc;
+  --hb-accent: var(--hb-red);
+  --hb-accent-deep: var(--hb-red-deep);
+  --hb-band: var(--hb-evergreen);
+  --hb-band-deep: var(--hb-evergreen-deep);
+}
+
+[data-season="evergreen"] {
+  --hb-accent: #1a1714;
+  --hb-accent-deep: #000000;
+  --hb-band: #1f241c;
+  --hb-band-deep: #14180f;
+  --hb-evergreen: #3f5136;
+  --hb-gold: #d9a12a;
+  --hb-gold-soft: #f3d27a;
 }
 
 @theme inline {
@@ -15,41 +39,246 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-fraunces);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-fraunces), ui-serif, Georgia, serif;
+  font-optical-sizing: auto;
 }
 
 .hb-btn {
-  background-color: var(--hb-red);
+  background-color: var(--hb-accent);
   color: var(--hb-cream);
+  transition: background-color 150ms ease, transform 150ms ease;
 }
 
 .hb-btn:hover {
-  background-color: var(--hb-red-deep);
+  background-color: var(--hb-accent-deep);
 }
 
-.holiday-hero {
-  background-color: var(--hb-evergreen);
-  background-image:
-    radial-gradient(circle, rgba(255, 255, 255, 0.7) 1px, transparent 1.4px),
-    radial-gradient(circle, rgba(255, 255, 255, 0.35) 1px, transparent 1.5px);
-  background-size: 140px 160px, 90px 110px;
-  background-position: 0 0, 40px 20px;
+.hb-btn-gold {
+  background-color: var(--hb-gold);
+  color: var(--hb-ink);
+  transition: filter 150ms ease, transform 150ms ease;
+}
+
+.hb-btn-gold:hover {
+  filter: brightness(1.08);
+}
+
+.hb-band {
+  background-color: var(--hb-band);
   color: var(--hb-cream);
 }
 
+/* Subtle honeycomb texture for paper sections. */
+.hb-comb {
+  background-color: var(--hb-paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34L28 66zm0 32L0 82V66l28 16 28-16v16L28 98z' fill='none' stroke='%23c9962e' stroke-opacity='0.13' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-size: 56px 98px;
+}
+
+/* Gift tag label on product cards. */
+.hb-tag {
+  background: var(--hb-cream);
+  color: var(--hb-ink);
+  border: 1px solid color-mix(in srgb, var(--hb-gold) 70%, transparent);
+  padding: 0.35rem 0.75rem 0.35rem 1.4rem;
+  border-radius: 0.4rem 9999px 9999px 0.4rem;
+  box-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.45);
+}
+
+.hb-tag::before {
+  content: "";
+  position: absolute;
+  left: 0.55rem;
+  top: 50%;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-top: -0.2rem;
+  border-radius: 9999px;
+  background: var(--hb-gold);
+}
+
+/* Hero: art behind, readable gradient over the left side. */
+.hb-hero {
+  position: relative;
+  isolation: isolate;
+  color: var(--hb-cream);
+  background-color: var(--hb-band-deep);
+}
+
+.hb-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgb(8 18 14 / 0.88) 0%, rgb(8 18 14 / 0.62) 42%, rgb(8 18 14 / 0.08) 75%),
+    linear-gradient(0deg, rgb(8 18 14 / 0.55) 0%, transparent 35%);
+}
+
+[data-season="evergreen"] .hb-hero::after {
+  background:
+    linear-gradient(90deg, rgb(20 16 8 / 0.78) 0%, rgb(20 16 8 / 0.5) 42%, rgb(20 16 8 / 0) 75%),
+    linear-gradient(0deg, rgb(20 16 8 / 0.45) 0%, transparent 35%);
+}
+
+@media (max-width: 767px) {
+  .hb-hero::after {
+    background: linear-gradient(180deg, rgb(8 18 14 / 0) 0%, rgb(8 18 14 / 0.05) 14rem, rgb(15 42 31 / 1) 24rem);
+  }
+  [data-season="evergreen"] .hb-hero::after {
+    background: linear-gradient(180deg, rgb(20 16 8 / 0) 0%, rgb(20 16 8 / 0.05) 14rem, rgb(20 24 15 / 1) 24rem);
+  }
+}
+
+/* Gentle falling snow, Christmas only, off for reduced motion. */
+.hb-snow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.85) 1.2px, transparent 1.8px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.45) 1px, transparent 1.6px);
+  background-size: 160px 180px, 100px 120px;
+  background-position: 0 0, 50px 30px;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .holiday-hero {
-    animation: hb-snow 32s linear infinite;
+  .hb-snow {
+    animation: hb-snow 30s linear infinite;
   }
 }
 
 @keyframes hb-snow {
   to {
-    background-position: 0 160px, 40px 130px;
+    background-position: 20px 180px, 70px 150px;
+  }
+}
+
+/* Ribbon divider used between Christmas sections. */
+.hb-ribbon {
+  height: 10px;
+  background:
+    repeating-linear-gradient(135deg, var(--hb-red) 0 14px, var(--hb-cream) 14px 18px, var(--hb-evergreen) 18px 32px, var(--hb-cream) 32px 36px);
+  opacity: 0.9;
+}
+
+[data-season="evergreen"] .hb-ribbon {
+  background: repeating-linear-gradient(135deg, var(--hb-gold) 0 14px, var(--hb-cream) 14px 18px);
+}
+
+/* Horizontal scroll strip on phones. */
+.hb-scroll {
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.hb-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.hb-scroll > * {
+  scroll-snap-align: start;
+}
+
+/* Vertical Shorts reel. The card box is reserved up front so posters and
+   the click-to-play iframe occupy the same 9:16 space. */
+.hb-reel {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.35rem 0.15rem 0.75rem;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0.15rem;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.hb-reel::-webkit-scrollbar {
+  display: none;
+}
+
+.hb-reel-card {
+  position: relative;
+  flex: 0 0 auto;
+  width: 78%;
+  max-width: 16.5rem;
+  aspect-ratio: 9 / 16;
+  scroll-snap-align: start;
+  overflow: hidden;
+  border-radius: 1.35rem;
+  background: #10261c;
+  box-shadow:
+    inset 0 0 0 3px var(--hb-cream),
+    0 22px 40px -28px rgb(0 0 0 / 0.8);
+}
+
+.hb-play {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  display: flex;
+  height: 4.25rem;
+  width: 4.25rem;
+  align-items: center;
+  justify-content: center;
+  translate: -50% -50%;
+  border-radius: 9999px;
+  background: var(--hb-accent);
+  color: var(--hb-cream);
+  box-shadow:
+    0 0 0 3px var(--hb-gold),
+    0 12px 24px -12px rgb(0 0 0 / 0.7);
+}
+
+.hb-reel-arrow {
+  height: 3rem;
+  width: 3rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--hb-gold-soft) 70%, transparent);
+  background: rgb(255 255 255 / 0.06);
+  color: var(--hb-cream);
+}
+
+.hb-reel-arrow:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.14);
+}
+
+.hb-reel-arrow:focus-visible {
+  outline: 2px solid var(--hb-gold-soft);
+  outline-offset: 3px;
+}
+
+.hb-reel-arrow:disabled {
+  opacity: 0.35;
+}
+
+@media (min-width: 768px) {
+  .hb-reel-card {
+    width: 15.5rem;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hb-reel {
+    scroll-behavior: auto;
   }
 }

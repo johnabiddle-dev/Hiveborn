@@ -80,6 +80,7 @@ const businessJsonLd = {
 const NAV_LINKS = [
   { href: "/#products", label: "Shop" },
   ...(THEME.showGiftGuide ? [{ href: "/#gift-guide", label: "Gift Guide" }] : []),
+  { href: "/gallery", label: "Gallery" },
   { href: "/#story", label: "Our Story" },
   { href: "/#pickup-shipping", label: "Pickup & Shipping" },
 ];
@@ -113,14 +114,16 @@ export default function RootLayout({
                 height={760}
                 className="h-9 w-auto shrink-0 rounded-md"
               />
-              <span className="font-display font-semibold tracking-tight text-2xl">Hiveborn</span>
+              <span className="font-display font-semibold tracking-tight text-xl sm:text-2xl max-[380px]:hidden">Hiveborn</span>
             </Link>
-            <div className="flex items-center gap-5 text-sm shrink-0">
+            <div className="flex items-center gap-3 text-sm shrink-0 sm:gap-5">
               {NAV_LINKS.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`hover:text-[var(--hb-gold-soft)] ${link.label === "Shop" ? "" : "hidden lg:inline"}`}
+                  className={`whitespace-nowrap hover:text-[var(--hb-gold-soft)] ${
+                    link.label === "Shop" || link.label === "Gallery" ? "" : "hidden lg:inline"
+                  }`}
                 >
                   {link.label}
                 </Link>
@@ -147,6 +150,11 @@ export default function RootLayout({
               </div>
               <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#e9e2d3]">
                 Raw, unfiltered honey from our family’s hives in New Market, Virginia. Hand-harvested and jarred for gifting.
+              </p>
+              <p className="mt-4">
+                <Link href="/gallery" className="text-sm underline underline-offset-4 hover:text-white">
+                  Gallery
+                </Link>
               </p>
             </div>
             <div className="text-sm text-[#e9e2d3]">

@@ -10,6 +10,7 @@ import {
   HIVE_ACTION_PREFERRED_SOURCE,
   HIVE_ACTION_SUBLINE,
 } from './hive-action';
+import { THEME } from './season';
 
 test('hive action links point at the Hiveborn social profiles', () => {
   assert.deepEqual(
@@ -40,22 +41,25 @@ test('hive action photos are existing farm photos and not the 6 oz set', () => {
   }
 });
 
-test('homepage renders the hive action section directly under the hero', () => {
+test('homepage leads with the gift sets, then the story and hive action', () => {
   const html = renderToStaticMarkup(<HivebornShop />);
-  const shopNow = html.indexOf('Shop Now');
-  const products = html.indexOf('Our Products');
+  const hero = html.indexOf(THEME.primaryCta);
+  const products = html.indexOf(THEME.productsHeading);
+  const story = html.indexOf('From our hives to your table');
   const action = html.indexOf(HIVE_ACTION_HEADING);
-  const about = html.indexOf('About the farm');
   const pickupInfo = html.indexOf('Pickup &amp; shipping');
 
-  assert.ok(shopNow >= 0 && action > shopNow, 'hive action follows the hero');
-  assert.ok(about > action, 'about stays below the hive action section');
-  assert.ok(products > action, 'products stay below the hive action section');
+  assert.ok(hero >= 0 && products > hero, 'products follow the hero');
+  assert.ok(story > products, 'story stays below the products');
+  assert.ok(action > products, 'hive action stays below the products');
   assert.ok(pickupInfo > products, 'pickup info stays below the products');
   assert.match(html, /\$25\.00/);
   assert.match(html, /\$15\.00/);
+  assert.match(html, /\$7\.00/);
   assert.match(html, /Add to Cart/);
-  assert.equal((html.match(/Christmas charm surprise/g) ?? []).length, 3);
+  if (THEME.showCharmSurprise) {
+    assert.equal((html.match(/Christmas charm surprise/g) ?? []).length, 3);
+  }
   assert.doesNotMatch(html, /reaper|spicy jar|hot honey/i);
 
   const section = renderToStaticMarkup(<HiveActionSection />);

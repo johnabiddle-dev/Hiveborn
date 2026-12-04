@@ -6,6 +6,8 @@ import { COPY } from '@/lib/copy';
 import { withPickupCopyLinks } from '@/lib/pickup-maps-link';
 import { bundleOfferLabel, formatPriceCents, getPublishedProductBySlug, PUBLISHED_PRODUCTS, unavailableLabel } from '@/lib/products';
 import AddToCartButton from './add-to-cart-button';
+import { THEME } from '@/lib/season';
+import { SITE_URL } from '@/lib/site';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -33,9 +35,25 @@ export default async function ProductPage({ params }: Props) {
   }
 
   const accessory = product.kind === 'accessory';
+  const productJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    description: product.description,
+    image: `${SITE_URL}${product.image}`,
+    brand: { '@type': 'Brand', name: 'Hiveborn' },
+    offers: {
+      '@type': 'Offer',
+      url: `${SITE_URL}/product/${product.slug}`,
+      priceCurrency: 'USD',
+      price: (product.price / 100).toFixed(2),
+      availability: product.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+    },
+  };
 
   return (
-    <div className="max-w-4xl mx-auto px-6 py-12">
+    <div className="max-w-5xl mx-auto px-6 py-12">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }} />
       <p className="text-sm text-zinc-500 mb-6">
         <Link href="/#products" className="underline">Shop</Link>
         {accessory && (
@@ -48,7 +66,7 @@ export default async function ProductPage({ params }: Props) {
 
       <div className="grid md:grid-cols-2 gap-10 items-start">
         <div>
-          <div className="aspect-[4/3] bg-zinc-100 rounded-3xl overflow-hidden border">
+          <div className={`${product.kind === 'honey' ? 'aspect-[4/5]' : 'aspect-[4/3]'} bg-[var(--hb-paper)] rounded-[1.75rem] overflow-hidden ring-1 ring-[var(--hb-gold)]/30 shadow-[0_20px_40px_-28px_rgba(23,58,43,0.55)]`}>
             <img
               src={product.image}
               alt={product.photos?.[0]?.alt ?? product.name}
@@ -79,8 +97,8 @@ export default async function ProductPage({ params }: Props) {
               {unavailableLabel(product)}
             </span>
           )}
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tighter">{product.name}</h1>
-          <p className="text-2xl font-medium mt-2 tracking-tighter">
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--hb-ink)]">{product.name}</h1>
+          <p className="font-display text-3xl font-semibold mt-2 text-[var(--hb-accent)]">
             {formatPriceCents(product.price)}
           </p>
           {product.bundle && bundleOfferLabel(product) && (
@@ -88,7 +106,7 @@ export default async function ProductPage({ params }: Props) {
               {bundleOfferLabel(product)}. Each set of {product.bundle.quantity} in your cart is {formatPriceCents(product.bundle.price)}; any jars beyond a full set stay {formatPriceCents(product.price)} each.
             </p>
           )}
-          {product.kind === 'honey' && product.inStock && (
+          {THEME.showCharmSurprise && product.kind === 'honey' && product.inStock && (
             <div className="mt-4 rounded-2xl border border-red-900/15 bg-[#fbf6ee] px-4 py-3">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-red-900">{COPY.christmasBadge}</p>
               <p className="text-sm text-zinc-700 mt-1 leading-relaxed">{COPY.christmasBanner} {COPY.christmasBannerDetail}</p>

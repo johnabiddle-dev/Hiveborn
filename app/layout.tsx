@@ -1,12 +1,15 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 import { OrderContactBanner, StickyMobilePickupBar } from "@/app/order-contact-banner";
 import { PreferredSourceButton } from "@/app/preferred-source-button";
 import { SocialLinks } from "@/app/social-links";
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_TEL, COPY } from "@/lib/copy";
+import { SOCIAL_LINKS } from "@/lib/social";
+import { ACTIVE_SEASON, THEME } from "@/lib/season";
+import { SITE_URL } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -18,13 +21,68 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin"],
+  axes: ["SOFT", "opsz"],
+});
+
+const ogImage = ACTIVE_SEASON === "christmas" ? "/images/season-christmas-hero-og.jpg" : "/images/season-evergreen-hero-og.jpg";
+
 export const metadata: Metadata = {
-  title: COPY.metaTitle,
+  metadataBase: new URL(SITE_URL),
+  title: `${COPY.metaTitle} | ${THEME.seoTitle}`,
   description: COPY.metaDescription,
+  alternates: { canonical: "/" },
   icons: {
     icon: "/favicon.ico",
   },
+  openGraph: {
+    type: "website",
+    siteName: "Hiveborn",
+    url: "/",
+    title: `${COPY.metaTitle} | ${THEME.seoTitle}`,
+    description: `${THEME.heroSub} ${THEME.heroGiftLine}`,
+    images: [{ url: ogImage, width: 1200, height: 675, alt: "Hiveborn beehives in the Shenandoah Valley" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${COPY.metaTitle} | ${THEME.seoTitle}`,
+    description: `${THEME.heroSub} ${THEME.heroGiftLine}`,
+    images: [ogImage],
+  },
 };
+
+export const viewport: Viewport = {
+  themeColor: ACTIVE_SEASON === "christmas" ? "#173a2b" : "#1f241c",
+};
+
+const businessJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Store",
+  name: "Hiveborn",
+  url: SITE_URL,
+  logo: `${SITE_URL}/images/logo.jpg`,
+  image: `${SITE_URL}${ogImage}`,
+  description: "Raw, unfiltered honey hand-harvested from our hives in New Market, Virginia.",
+  telephone: `+1-${CONTACT_PHONE}`,
+  email: CONTACT_EMAIL,
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "New Market",
+    addressRegion: "VA",
+    addressCountry: "US",
+  },
+  areaServed: { "@type": "State", name: "Virginia" },
+  sameAs: SOCIAL_LINKS.map((link) => link.href),
+};
+
+const NAV_LINKS = [
+  { href: "/#products", label: "Shop" },
+  ...(THEME.showGiftGuide ? [{ href: "/#gift-guide", label: "Gift Guide" }] : []),
+  { href: "/#story", label: "Our Story" },
+  { href: "/#pickup-shipping", label: "Pickup & Shipping" },
+];
 
 export default function RootLayout({
   children,
@@ -34,25 +92,45 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      data-season={ACTIVE_SEASON}
+      className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full antialiased scroll-smooth`}
     >
-      <body className="min-h-full flex flex-col bg-[#fbf6ee] text-[#1c1917] pb-12 md:pb-0">
-        <nav className="border-b border-[#b0893e] bg-[#1c3a2e] text-[#fbf6ee]">
-          <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-2 min-w-0">
+      <body className="min-h-full flex flex-col bg-[var(--hb-cream)] text-[#1c1917] pb-12 md:pb-0">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(businessJsonLd) }}
+        />
+        {ACTIVE_SEASON === "christmas" && (
+          <div className="hb-ribbon" aria-hidden="true" />
+        )}
+        <nav className="hb-band border-b border-[var(--hb-gold)]/60">
+          <div className="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <Link href="/" className="flex items-center gap-2.5 min-w-0">
               <img
                 src="/images/logo.jpg"
                 alt="Hiveborn"
-                className="h-8 w-auto shrink-0"
+                width={662}
+                height={760}
+                className="h-9 w-auto shrink-0 rounded-md"
               />
-              <span className="font-semibold tracking-tighter text-2xl hidden sm:inline">Hiveborn</span>
+              <span className="font-display font-semibold tracking-tight text-2xl">Hiveborn</span>
             </Link>
-            <div className="flex items-center gap-4 sm:gap-6 text-sm shrink-0">
-              <Link href="/#products" className="hover:underline">Shop</Link>
-              <Link href="/cart" className="hover:underline">Cart</Link>
-              <span className="flex items-center gap-4 hidden sm:flex text-sm">
-                <SocialLinks />
-              </span>
+            <div className="flex items-center gap-5 text-sm shrink-0">
+              {NAV_LINKS.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={`hover:text-[var(--hb-gold-soft)] ${link.label === "Shop" ? "" : "hidden lg:inline"}`}
+                >
+                  {link.label}
+                </Link>
+              ))}
+              <Link
+                href="/cart"
+                className="rounded-full border border-[var(--hb-gold)]/70 px-4 py-1.5 font-medium hover:bg-white/10"
+              >
+                Cart
+              </Link>
             </div>
           </div>
         </nav>
@@ -60,22 +138,41 @@ export default function RootLayout({
         {children}
         <Analytics />
         <StickyMobilePickupBar />
-        <footer className="border-t border-[#b0893e] mt-auto bg-[#1c3a2e] py-8 text-xs text-[#f4efe4]">
-          <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <footer className="hb-band mt-auto border-t border-[var(--hb-gold)]/60">
+          <div className="max-w-6xl mx-auto px-6 py-12 grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
             <div>
-              {COPY.footerPickup}{' '}
-              <a href={`tel:${CONTACT_PHONE_TEL}`} className="hover:underline">{CONTACT_PHONE}</a>
-              {' · '}
-              <a href={`mailto:${CONTACT_EMAIL}`} className="hover:underline">{CONTACT_EMAIL}</a>
-              <div className="mt-1">{COPY.footerHoney}</div>
-            </div>
-            <div className="flex flex-col items-start sm:items-end gap-3">
-              <div className="rounded-xl bg-white px-3 py-2 text-zinc-800">
-                <PreferredSourceButton />
+              <div className="flex items-center gap-3">
+                <img src="/images/logo.jpg" alt="" width={662} height={760} className="h-12 w-auto rounded-lg" />
+                <span className="font-display text-3xl font-semibold tracking-tight">Hiveborn</span>
               </div>
-              <span className="flex items-center gap-4">
+              <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#e9e2d3]">
+                Raw, unfiltered honey from our family’s hives in New Market, Virginia. Hand-harvested and jarred for gifting.
+              </p>
+            </div>
+            <div className="text-sm text-[#e9e2d3]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--hb-gold-soft)]">Order & questions</p>
+              <p className="mt-3 leading-relaxed">{COPY.footerPickup}</p>
+              <p className="mt-2">
+                <a href={`tel:${CONTACT_PHONE_TEL}`} className="underline underline-offset-4 hover:text-white">{CONTACT_PHONE}</a>
+              </p>
+              <p className="mt-1 break-all">
+                <a href={`mailto:${CONTACT_EMAIL}`} className="underline underline-offset-4 hover:text-white">{CONTACT_EMAIL}</a>
+              </p>
+              <p className="mt-2 text-xs text-[#cfc6b4]">{COPY.footerHoney}</p>
+            </div>
+            <div className="text-sm text-[#e9e2d3]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--hb-gold-soft)]">Follow the hives</p>
+              <span className="mt-3 flex flex-col gap-2">
                 <SocialLinks />
               </span>
+              <div className="mt-5 inline-block rounded-xl bg-white px-3 py-2 text-zinc-800">
+                <PreferredSourceButton />
+              </div>
+            </div>
+          </div>
+          <div className="border-t border-white/10">
+            <div className="max-w-6xl mx-auto px-6 py-4 text-xs text-[#cfc6b4]">
+              © {new Date().getFullYear()} Hiveborn LLC · New Market, Virginia
             </div>
           </div>
         </footer>

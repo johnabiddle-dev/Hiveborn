@@ -42,71 +42,73 @@ export function HiveActionSection() {
     <section
       id="hive-action"
       aria-labelledby="hive-action-heading"
-      className="border-y border-[#1c3a2e]/15 bg-[#f7f1e6]"
+      className="hb-band relative overflow-hidden"
     >
-      <div className="grid h-52 grid-cols-6 grid-rows-2 gap-1 bg-[#1c3a2e] sm:h-72 lg:h-[28rem]">
-        {HIVE_ACTION_PHOTOS.map((photo) => (
-          <img
-            key={photo.src}
-            src={photo.src}
-            alt={photo.alt}
-            width={1200}
-            height={900}
-            loading="lazy"
-            decoding="async"
-            className={`${photo.className} h-full w-full object-cover`}
-          />
-        ))}
-      </div>
+      <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 sm:py-20 md:grid-cols-[1fr_1.1fr]">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--hb-gold-soft)]">
+            New Market, Virginia
+          </p>
+          <h2
+            id="hive-action-heading"
+            className="font-display mt-2 text-balance text-4xl font-semibold leading-tight tracking-tight text-[var(--hb-cream)] sm:text-5xl"
+          >
+            {HIVE_ACTION_HEADING}
+          </h2>
+          <p className="mt-4 max-w-md text-base leading-relaxed text-[#e4dccb] sm:text-lg">
+            {HIVE_ACTION_SUBLINE}
+          </p>
 
-      <div className="mx-auto max-w-6xl px-6 py-8 sm:py-12">
-        <p className="text-center text-xs font-semibold uppercase tracking-[0.18em] text-[#7a1f2b]">
-          New Market, Virginia
-        </p>
-        <h2
-          id="hive-action-heading"
-          className="mx-auto mt-2 max-w-3xl text-balance text-center text-3xl font-semibold tracking-tighter text-[#1c3a2e] sm:text-5xl"
-        >
-          {HIVE_ACTION_HEADING}
-        </h2>
-        <p className="mx-auto mt-3 max-w-xl text-balance text-center text-base leading-relaxed text-zinc-800 sm:text-lg">
-          {HIVE_ACTION_SUBLINE}
-        </p>
+          <div className="mt-8 grid grid-cols-1 gap-3">
+            {HIVE_ACTION_LINKS.map((link) => (
+              <a
+                key={link.id}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-14 items-center gap-3 rounded-2xl border border-white/15 bg-white/5 px-4 py-3 text-left transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hb-gold-soft)] active:scale-[0.985]"
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--hb-gold)] text-[var(--hb-ink)]">
+                  <SocialGlyph id={link.id} />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-base font-semibold tracking-tight text-[var(--hb-cream)]">
+                    {link.label}
+                  </span>
+                  <span className="block text-sm leading-snug text-[#cfc6b4]">{link.detail}</span>
+                </span>
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            ))}
+          </div>
 
-        <div className="mx-auto mt-8 grid max-w-5xl grid-cols-1 gap-3 md:grid-cols-3">
-          {HIVE_ACTION_LINKS.map((link) => (
+          <p className="mt-5">
             <a
-              key={link.id}
-              href={link.href}
+              href={HIVE_ACTION_PREFERRED_SOURCE.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex min-h-14 items-center gap-3 rounded-2xl border-2 border-[#b0893e] bg-white px-4 py-3 text-left shadow-sm transition hover:bg-[#fbf6ee] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1c3a2e] active:scale-[0.985]"
+              className="inline-flex min-h-11 items-center px-1 text-sm font-medium text-[var(--hb-gold-soft)] underline decoration-[var(--hb-gold)] underline-offset-4 hover:decoration-2"
             >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#1c3a2e] text-[#fbf6ee]">
-                <SocialGlyph id={link.id} />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-base font-semibold tracking-tight text-zinc-950">
-                  {link.label}
-                </span>
-                <span className="block text-sm leading-snug text-zinc-700">{link.detail}</span>
-              </span>
+              {HIVE_ACTION_PREFERRED_SOURCE.label}
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
-          ))}
+          </p>
         </div>
 
-        <p className="mt-6 text-center">
-          <a
-            href={HIVE_ACTION_PREFERRED_SOURCE.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center justify-center px-2 text-sm font-medium text-[#7a1f2b] underline decoration-[#b0893e] underline-offset-4 hover:decoration-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1c3a2e]"
-          >
-            {HIVE_ACTION_PREFERRED_SOURCE.label}
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
-        </p>
+        <div className="grid h-80 grid-cols-6 grid-rows-2 gap-3 sm:h-[26rem]">
+          {HIVE_ACTION_PHOTOS.map((photo) => (
+            <img
+              key={photo.src}
+              src={photo.src}
+              alt={photo.alt}
+              width={1200}
+              height={900}
+              loading="lazy"
+              decoding="async"
+              className={`${photo.className} h-full w-full rounded-2xl object-cover shadow-xl shadow-black/30`}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );

@@ -53,7 +53,10 @@ test('homepage source puts the honey and order buttons before the phone CTA', ()
   assert.ok(productsAt > 0, 'products section missing');
   assert.ok(ctaAt > productsAt, 'phone CTA should sit below the products');
   const beforeProducts = jsx.slice(0, productsAt);
-  assert.match(beforeProducts, /Give the gift of summer this winter\./);
+  assert.match(beforeProducts, /<Hero \/>/);
+  // The approved holiday tagline now lives in the seasonal hero config.
+  const season = readFileSync(new URL('./season.ts', import.meta.url), 'utf8');
+  assert.match(season, /heroHeadline: 'Give the gift of summer this winter\.'/);
   assert.doesNotMatch(beforeProducts, /PickupConversionCta/);
   assert.doesNotMatch(beforeProducts, /CONTACT_PHONE/);
   assert.doesNotMatch(beforeProducts, /tel:/);

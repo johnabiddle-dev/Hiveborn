@@ -282,3 +282,45 @@ body {
     scroll-behavior: auto;
   }
 }
+
+/* Photo album: mixed portrait and landscape, balanced down the columns. */
+.hb-album {
+  columns: 1;
+  column-gap: 1rem;
+}
+
+.hb-album > * {
+  display: inline-block;
+  width: 100%;
+  margin-bottom: 1rem;
+  break-inside: avoid;
+}
+
+@media (min-width: 640px) {
+  .hb-album {
+    columns: 2;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hb-album {
+    columns: 3;
+  }
+}
+
+/* Full-viewport photo lightbox. showModal puts it in the top layer. */
+.hb-lightbox {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #0c120e;
+  color: var(--hb-cream);
+}
+
+.hb-lightbox::backdrop {
+  background: #0c120e;
+}

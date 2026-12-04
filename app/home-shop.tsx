@@ -407,7 +407,15 @@ function Story() {
               </li>
             ))}
           </ol>
-          <p className="mt-8 text-sm font-medium text-[var(--hb-evergreen)]">
+          <p className="mt-8">
+            <Link
+              href="/gallery"
+              className="inline-flex items-center gap-2 text-base font-medium text-[var(--hb-evergreen)] underline decoration-[var(--hb-gold)] decoration-2 underline-offset-4 hover:text-[var(--hb-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--hb-gold)]"
+            >
+              See more from the hives
+            </Link>
+          </p>
+          <p className="mt-4 text-sm font-medium text-[var(--hb-evergreen)]">
             Pick up your order in {PICKUP_LOCATION} and meet the bees that made it.
           </p>
         </div>

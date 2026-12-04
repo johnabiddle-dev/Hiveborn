@@ -2,23 +2,24 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { HiveActionSection } from '../app/hive-action';
-import HivebornShop from '../app/page';
+import HivebornShop from '../app/home-shop';
 import {
   HIVE_ACTION_HEADING,
+  HIVE_ACTION_KICKER,
   HIVE_ACTION_LINKS,
-  HIVE_ACTION_PHOTOS,
   HIVE_ACTION_PREFERRED_SOURCE,
   HIVE_ACTION_SUBLINE,
 } from './hive-action';
 import { THEME } from './season';
+import { FALLBACK_SHORTS, type HiveShort } from './youtube-feed';
 
-test('hive action links point at the Hiveborn social profiles', () => {
+test('hive action links point at subscribe, Instagram, Facebook, and Google', () => {
   assert.deepEqual(
     HIVE_ACTION_LINKS.map((link) => [link.label, link.href]),
     [
-      ['Watch on YouTube', 'https://www.youtube.com/@hivebornhoney'],
-      ['Follow on Instagram', 'https://www.instagram.com/hivebornhoney/'],
-      ['Like on Facebook', 'https://www.facebook.com/p/Hiveborn-61578893080880/'],
+      ['Subscribe on YouTube', 'https://www.youtube.com/@hivebornhoney?sub_confirmation=1'],
+      ['Instagram', 'https://www.instagram.com/hivebornhoney/'],
+      ['Facebook', 'https://www.facebook.com/p/Hiveborn-61578893080880/'],
     ],
   );
   assert.equal(
@@ -27,18 +28,38 @@ test('hive action links point at the Hiveborn social profiles', () => {
   );
 });
 
-test('hive action photos are existing farm photos and not the 6 oz set', () => {
-  const srcs = HIVE_ACTION_PHOTOS.map((photo) => photo.src);
-  assert.deepEqual(srcs, [
-    '/images/hero-pint-web.jpg',
-    '/images/two-oz-gift-view-2.jpg',
-    '/images/hero-8oz-web.jpg',
-  ]);
-  for (const photo of HIVE_ACTION_PHOTOS) {
-    assert.equal(photo.alt.trim().length > 20, true);
-    assert.doesNotMatch(photo.src, /6oz|6-oz|hex/i);
-    assert.doesNotMatch(photo.alt, /6 oz|stock|illustration|reaper|hot honey|spicy/i);
+test('hive action reel renders real fallback Shorts and does not embed a player up front', () => {
+  const html = renderToStaticMarkup(<HiveActionSection />);
+  assert.match(html, new RegExp(HIVE_ACTION_KICKER));
+  assert.match(html, new RegExp(HIVE_ACTION_HEADING));
+  assert.match(html, new RegExp(HIVE_ACTION_SUBLINE));
+  assert.doesNotMatch(html, /<iframe|<video|youtube\.com\/embed|youtube-nocookie|facebook\.com\/plugins/i);
+  assert.doesNotMatch(html, /hero-pint-web|two-oz-gift|6oz|6-oz|views|subscribers/i);
+  for (const video of FALLBACK_SHORTS) {
+    assert.ok(html.includes(video.id), video.id);
+    assert.ok(html.includes(video.title), video.title);
+    assert.ok(html.includes(video.watchUrl), video.watchUrl);
+    assert.ok(html.includes(`Play ${video.title}`), video.title);
   }
+  for (const link of HIVE_ACTION_LINKS) {
+    assert.ok(html.includes(link.href), link.href);
+    assert.ok(html.includes(link.label), link.label);
+  }
+  assert.ok(html.includes(HIVE_ACTION_PREFERRED_SOURCE.href));
+  assert.ok(html.includes('Previous clips'));
+  assert.ok(html.includes('Next clips'));
+  assert.ok(html.includes('carousel'));
+});
+
+test('hive action reel can render a fetched list without inventing clips', () => {
+  const fetched: HiveShort[] = [FALLBACK_SHORTS[1], FALLBACK_SHORTS[0]].filter(
+    (video): video is HiveShort => Boolean(video),
+  );
+  const html = renderToStaticMarkup(<HiveActionSection videos={fetched} />);
+  assert.ok(html.includes(fetched[0].title));
+  assert.ok(html.includes(fetched[1].title));
+  assert.equal(html.includes(FALLBACK_SHORTS[2]?.title ?? 'missing'), false);
+  assert.doesNotMatch(html, /<iframe|youtube-nocookie/i);
 });
 
 test('homepage leads with the gift sets, then the story and hive action', () => {
@@ -64,11 +85,8 @@ test('homepage leads with the gift sets, then the story and hive action', () => 
 
   const section = renderToStaticMarkup(<HiveActionSection />);
   assert.match(section, new RegExp(HIVE_ACTION_SUBLINE));
-  assert.equal((section.match(/target="_blank"/g) ?? []).length, 4);
-  assert.equal((section.match(/rel="noopener noreferrer"/g) ?? []).length, 4);
-  assert.doesNotMatch(section, /<iframe|<video|youtube\.com\/embed|facebook\.com\/plugins/i);
-  for (const link of HIVE_ACTION_LINKS) {
-    assert.match(section, new RegExp(link.href.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-    assert.match(section, new RegExp(link.label));
+  for (const link of [...HIVE_ACTION_LINKS, HIVE_ACTION_PREFERRED_SOURCE]) {
+    assert.ok(section.includes(`href="${link.href}"`), link.href);
+    assert.ok(section.includes('rel="noopener noreferrer"'));
   }
 });

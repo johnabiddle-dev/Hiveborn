@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { HiveActionSection } from '../app/hive-action';
 import HivebornShop from '../app/home-shop';
@@ -62,6 +63,19 @@ test('hive action reel can render a fetched list without inventing clips', () =>
   assert.doesNotMatch(html, /<iframe|youtube-nocookie/i);
 });
 
+test("Keeper's Reserve page template shows the badge, tagline, price, and honey ship note", () => {
+  const src = readFileSync(new URL('../app/product/[slug]/page.tsx', import.meta.url), 'utf8');
+  assert.match(src, /product\.badge/);
+  assert.match(src, /product\.tagline/);
+  assert.match(src, /formatPriceCents\(product\.price\)/);
+  assert.match(src, /COPY\.honeyShipNote/);
+  assert.match(src, /<AddToCartButton/);
+  const badgeAt = src.indexOf('product.badge');
+  const titleAt = src.indexOf('<h1');
+  const addAt = src.indexOf('<AddToCartButton');
+  assert.ok(badgeAt > 0 && badgeAt < titleAt && titleAt < addAt);
+});
+
 test('homepage leads with the gift sets, then the story and hive action', () => {
   const html = renderToStaticMarkup(<HivebornShop />);
   const hero = html.indexOf(THEME.primaryCta);
@@ -76,10 +90,15 @@ test('homepage leads with the gift sets, then the story and hive action', () => 
   assert.ok(pickupInfo > products, 'pickup info stays below the products');
   assert.match(html, /\$25\.00/);
   assert.match(html, /\$15\.00/);
+  assert.match(html, /\$12\.00/);
   assert.match(html, /\$7\.00/);
+  assert.match(html, /Keeper(?:'|&#x27;)s Reserve/);
+  assert.match(html, /Limited, 21 jars/);
+  assert.match(html, /Limited batch, 21 jars/);
+  assert.doesNotMatch(html, /18 jars|local shop/i);
   assert.match(html, /Add to Cart/);
   if (THEME.showCharmSurprise) {
-    assert.equal((html.match(/Christmas charm surprise/g) ?? []).length, 3);
+    assert.equal((html.match(/Christmas charm surprise/g) ?? []).length, 4);
   }
   assert.doesNotMatch(html, /reaper|spicy jar|hot honey/i);
 

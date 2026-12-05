@@ -92,6 +92,9 @@ export default async function ProductPage({ params }: Props) {
               {COPY.kitchenBadge}
             </span>
           )}
+          {product.badge && (
+            <span className="hb-tag relative inline-block text-xs font-semibold mb-3">{product.badge}</span>
+          )}
           {!product.inStock && (
             <span className="inline-block text-[11px] font-semibold bg-zinc-800 text-white px-2.5 py-1 rounded-full mb-3 ml-2">
               {unavailableLabel(product)}
@@ -101,6 +104,9 @@ export default async function ProductPage({ params }: Props) {
           <p className="font-display text-3xl font-semibold mt-2 text-[var(--hb-accent)]">
             {formatPriceCents(product.price)}
           </p>
+          {product.tagline && (
+            <p className="text-sm font-medium text-zinc-600 mt-1">{product.tagline}</p>
+          )}
           {product.bundle && bundleOfferLabel(product) && (
             <p className="text-sm font-medium text-amber-800 mt-1">
               {bundleOfferLabel(product)}. Each set of {product.bundle.quantity} in your cart is {formatPriceCents(product.bundle.price)}; any jars beyond a full set stay {formatPriceCents(product.price)} each.

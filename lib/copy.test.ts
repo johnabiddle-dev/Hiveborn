@@ -15,7 +15,17 @@ import {
   planFulfillment,
   successFulfillmentMessage,
 } from './fulfillment';
-import { ACCESSORY_PRODUCTS, HONEY_PRODUCTS, PUBLISHED_PRODUCTS, getProductById, isPurchasable, unavailableLabel } from './products';
+import { existsSync } from 'node:fs';
+import { resolveCartItems, toStripeLineItems } from './checkout';
+import {
+  ACCESSORY_PRODUCTS,
+  HONEY_PRODUCTS,
+  KEEPERS_RESERVE_ID,
+  PUBLISHED_PRODUCTS,
+  getProductById,
+  giftNotesForCart,
+  isPurchasable,
+} from './products';
 
 test('conversion CTA puts text number beside email and says pickup in New Market', () => {
   assert.match(CONVERSION_CTA, new RegExp(CONTACT_PHONE));
@@ -122,11 +132,12 @@ test('catalog guards stay in place', () => {
   assert.equal(isPurchasable(4), false);
   assert.equal(HONEY_PRODUCTS.some((product) => product.id === 4), false);
   assert.equal(PUBLISHED_PRODUCTS.some((product) => /reaper|hot honey/i.test(product.name)), false);
-  // Retired 6 oz / $12 hex gift set (former id 8) is gone from the public catalog.
+  // Retired 6 oz hex gift set (former id 8) is gone. Keeper's Reserve is a separate $12 latch jar.
   assert.equal(getProductById(8), undefined);
   assert.equal(isPurchasable(8), false);
-  assert.equal(HONEY_PRODUCTS.some((product) => product.id === 8 || /6\s*oz/i.test(product.name) || product.price === 1200), false);
-  assert.equal(PUBLISHED_PRODUCTS.some((product) => /6\s*oz/i.test(product.name) || product.price === 1200), false);
+  assert.equal(HONEY_PRODUCTS.some((product) => product.id === 8 || /6\s*oz/i.test(product.name)), false);
+  assert.equal(PUBLISHED_PRODUCTS.some((product) => /6\s*oz/i.test(product.name)), false);
+  assert.equal(PUBLISHED_PRODUCTS.filter((product) => product.price === 1200).map((product) => product.id).join(','), String(KEEPERS_RESERVE_ID));
   const twoOz = getProductById(9);
   assert.equal(twoOz?.name, '2 oz Honey Gift Jar');
   assert.equal(twoOz?.price, 700);
@@ -137,6 +148,61 @@ test('catalog guards stay in place', () => {
   assert.equal(twoOz?.bundle?.quantity, 3);
   assert.equal(twoOz?.bundle?.price, 1800);
   assert.equal(HONEY_PRODUCTS.some((product) => product.id === 9), true);
+  const reserve = getProductById(KEEPERS_RESERVE_ID);
+  assert.ok(reserve);
+  assert.equal(reserve.name, "Keeper's Reserve");
+  assert.equal(reserve.tagline, 'Limited batch, 21 jars');
+  assert.equal(reserve.badge, 'Limited, 21 jars');
+  assert.equal(reserve.price, 1200);
+  assert.equal(reserve.inStock, true);
+  assert.equal(isPurchasable(KEEPERS_RESERVE_ID), true);
+  assert.equal(reserve.kind, 'honey');
+  assert.equal(reserve.fulfillment, 'pickup_or_va_ship');
+  assert.equal(reserve.bundle, undefined);
+  assert.equal(HONEY_PRODUCTS.some((product) => product.id === KEEPERS_RESERVE_ID), true);
+  const reserveText = [
+    reserve.name,
+    reserve.tagline ?? '',
+    reserve.badge ?? '',
+    reserve.description,
+    reserve.footnote ?? '',
+    ...(reserve.photos ?? []).map((photo) => photo.alt),
+  ].join('\n');
+  assert.match(reserveText, /5\.6 oz/);
+  assert.match(reserveText, /wire latch/i);
+  assert.match(reserveText, /rubber gasket/i);
+  assert.match(reserveText, /red organza/i);
+  assert.match(reserveText, /wooden honey dipper|wooden dipper/i);
+  assert.match(reserveText, /Limited batch, 21 jars/);
+  assert.match(reserveText, /Limited, 21 jars/);
+  // 5.6 oz is this jar. A bare "6 oz" product is still forbidden.
+  assert.doesNotMatch(reserveText, /(?<![\d.])6\s*oz/i);
+  assert.doesNotMatch(reserveText, /\$14|18 jars|local shop|saturday|reaper|hot honey|runaway|22844/i);
+  for (const photo of reserve.photos ?? []) {
+    assert.equal(existsSync(new URL(`../public${photo.src}`, import.meta.url)), true, photo.src);
+  }
+  const resolved = resolveCartItems([{ id: KEEPERS_RESERVE_ID, quantity: 1, price: 1 }]);
+  assert.equal(resolved.ok, true);
+  if (resolved.ok) {
+    assert.equal(resolved.resolvedItems[0].price, 1200);
+    assert.equal(resolved.resolvedItems[0].name, "Keeper's Reserve");
+    assert.equal(resolved.hasHoneyItems, true);
+    const lines = toStripeLineItems(resolved.resolvedItems);
+    assert.equal(lines.length, 1);
+    assert.equal(lines[0].price_data.unit_amount, 1200);
+    assert.equal(lines[0].quantity, 1);
+    const pickup = resolved.plan(true);
+    assert.equal(pickup.honeyHousePickup, true);
+    assert.equal(pickup.shippedJarCount, 0);
+    const shipped = resolved.plan(false);
+    assert.equal(shipped.honeyShips, true);
+    assert.equal(shipped.shippedJarCount, 1);
+  }
+  assert.deepEqual(giftNotesForCart([KEEPERS_RESERVE_ID]), [reserve.footnote]);
+  assert.deepEqual(giftNotesForCart([3]), [COPY.giftSetNote]);
+  assert.deepEqual(giftNotesForCart([3, KEEPERS_RESERVE_ID]), [COPY.giftSetNote, reserve.footnote]);
+  assert.deepEqual(giftNotesForCart([9]), [COPY.giftSetNote]);
+  assert.deepEqual(giftNotesForCart([1]), [COPY.giftSetNote]);
   assert.equal(getProductById(6)?.published, false);
   assert.equal(getProductById(7)?.published, false);
   assert.equal(ACCESSORY_PRODUCTS.length, 0);

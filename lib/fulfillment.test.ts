@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { calculateDropshipCents, resolveCartItems } from './checkout';
+import { KEEPERS_RESERVE_ID } from './products';
 import {
   planFulfillment,
   serializeFulfillmentMetadata,
@@ -45,6 +46,19 @@ test('mixed cart keeps honey pickup-only even if shipping requested', () => {
   assert.equal(plan.honeyShips, false);
   assert.equal(plan.shippingLineCount, 1);
   assert.equal(validateShipDestination(plan, 'CA').ok, true);
+});
+
+test("Keeper's Reserve ships like the other honey gift sets", () => {
+  const shipped = planFulfillment([{ id: KEEPERS_RESERVE_ID, quantity: 2 }], false);
+  assert.equal(shipped.hasHoneyItems, true);
+  assert.equal(shipped.honeyShips, true);
+  assert.equal(shipped.shippedJarCount, 2);
+  assert.equal(validateShipDestination(shipped, 'CA').ok, false);
+  assert.equal(validateShipDestination(shipped, 'VA').ok, true);
+  const pickup = planFulfillment([{ id: KEEPERS_RESERVE_ID, quantity: 2 }], true);
+  assert.equal(pickup.honeyHousePickup, true);
+  assert.equal(pickup.shippedJarCount, 0);
+  assert.equal(validateShipDestination(pickup, 'CA').ok, true);
 });
 
 test('honey-only shipping still requires Virginia', () => {

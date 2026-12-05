@@ -18,6 +18,10 @@ export interface Product {
   id: number;
   slug: string;
   name: string;
+  /** Short line under the name on the card and product page. */
+  tagline?: string;
+  /** Pill on the card and product page, such as "Limited, 21 jars". */
+  badge?: string;
   price: number; // in cents for Stripe
   description: string;
   image: string; // URL or path — primary / web crop
@@ -41,9 +45,11 @@ export interface Product {
   archived?: boolean;
 }
 
-export const HONEY_PRODUCT_IDS = [2, 3, 9]; // 10 oz gift set, 20 oz gift set, 2 oz gift jar. Id 4 is archived hot honey.
+export const HONEY_PRODUCT_IDS = [2, 3, 9, 10]; // 10 oz, 20 oz, 2 oz, Keeper's Reserve. Id 4 is archived hot honey.
 /** 2 oz gift jar. Id 8 stays unused — it was the retired 6 oz hex set. */
 export const TWO_OZ_GIFT_JAR_ID = 9;
+/** Keeper's Reserve latch-jar batch. Not the retired 6 oz set (id 8). */
+export const KEEPERS_RESERVE_ID = 10;
 export const ACCESSORY_PRODUCT_IDS = [6, 7];
 // Products from https://www.hiveborn.com
 // Images now served locally from /public/images/ (copied from ~/Desktop/Hiveborn Images/)
@@ -115,6 +121,36 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     kind: 'honey',
     fulfillment: 'pickup_or_va_ship',
+  },
+  {
+    id: KEEPERS_RESERVE_ID,
+    slug: 'keepers-reserve',
+    name: "Keeper's Reserve",
+    tagline: 'Limited batch, 21 jars',
+    badge: 'Limited, 21 jars',
+    price: 1200,
+    description:
+      'A small batch of raw, unfiltered honey in a 5.6 oz glass jar with a wire latch and rubber gasket. Gift-wrapped in a red organza bag with a wooden honey dipper. Fresh, hand-harvested from the hive.',
+    image: '/images/keepers-reserve-web.jpg',
+    cardImage: '/images/keepers-reserve-web.jpg',
+    photos: [
+      {
+        src: '/images/keepers-reserve-web.jpg',
+        alt: "Three latch-top jars of Keeper's Reserve honey, two wrapped in red organza bags with wooden dippers, in front of Christmas gnomes and a ceramic tree. The front jar is labeled 5.6 oz.",
+      },
+      {
+        src: '/images/keepers-reserve-trio.jpg',
+        alt: "Three latch-top glass jars of Keeper's Reserve honey on a marble counter, wire latches and rubber gaskets closed.",
+      },
+    ],
+    footnote:
+      "Keeper's Reserve is a gift set: a latch-top glass jar of honey, a red organza bag, and a wooden dipper.",
+    inStock: true,
+    kind: 'honey',
+    fulfillment: 'pickup_or_va_ship',
+    // Batch of 21. Three jars went to a local shop, so 18 are the website's share.
+    // There is no remaining-count in this catalog (same as the other gift sets): inStock is the only switch.
+    // When those 18 are gone, set inStock: false and soldOut: true. Leave the 21-jar badge as the batch line.
   },
   {
     id: 6,
@@ -319,6 +355,23 @@ export function productShipNote(id: number): string {
   const product = getProductById(id);
   if (product?.kind === 'accessory') return COPY.accessoryShipNote;
   return product?.kind === 'honey' ? COPY.honeyShipNote : COPY.otherShipNote;
+}
+
+/**
+ * Cart and checkout gift-set line. The shared note describes the mason-jar sets.
+ * A Keeper's Reserve-only cart uses that jar's own footnote instead, so it is not called a mason jar.
+ * A mixed cart keeps the shared note and adds the latch-jar footnote.
+ */
+export function giftNotesForCart(ids: number[]): string[] {
+  const honey = ids
+    .map((id) => getProductById(id))
+    .filter((product): product is Product => product?.kind === 'honey');
+  const reserve = honey.find((product) => product.id === KEEPERS_RESERVE_ID);
+  const otherHoney = honey.some((product) => product.id !== KEEPERS_RESERVE_ID);
+  if (reserve?.footnote && !otherHoney) return [reserve.footnote];
+  const notes = [COPY.giftSetNote];
+  if (reserve?.footnote && otherHoney) notes.push(reserve.footnote);
+  return notes;
 }
 
 export const PUBLISHED_PRODUCTS = PRODUCTS.filter((p) => isPublished(p));

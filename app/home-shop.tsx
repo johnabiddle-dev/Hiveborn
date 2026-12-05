@@ -19,6 +19,7 @@ import {
   getProductById,
   productPath,
   TWO_OZ_GIFT_JAR_ID,
+  KEEPERS_RESERVE_ID,
   withCatalogFields,
 } from '@/lib/products';
 import { OrderContactStrip, PickupConversionCta } from '@/app/pickup-conversion-cta';
@@ -43,10 +44,11 @@ const CARD_DISPLAY: Record<number, { title: string; detail: string }> = {
   3: { title: '20 oz Gift Set', detail: 'Pint mason jar · wooden dipper · gift bag' },
   2: { title: '10 oz Gift Set', detail: 'Half-pint mason jar · wooden dipper · gift bag' },
   [TWO_OZ_GIFT_JAR_ID]: { title: '2 oz Honey Gift Jar', detail: 'Hexagon jar · gold gift bag' },
+  [KEEPERS_RESERVE_ID]: { title: "Keeper's Reserve", detail: 'Limited batch, 21 jars' },
 };
 
-/** Biggest gift first on the homepage. */
-const SHOWCASE_ORDER = [3, 2, TWO_OZ_GIFT_JAR_ID];
+/** Limited batch first, then the biggest jar down to the smallest. */
+const SHOWCASE_ORDER = [KEEPERS_RESERVE_ID, 3, 2, TWO_OZ_GIFT_JAR_ID];
 
 function shortShipLine(product: Product): string {
   if (product.fulfillment === 'pickup_or_va_ship') return `Free pickup in ${PICKUP_LOCATION} · Ships in Virginia`;
@@ -65,6 +67,7 @@ function ProductCard({
 }) {
   const accessory = product.kind === 'accessory';
   const display = CARD_DISPLAY[product.id];
+  const detail = product.tagline ?? display?.detail;
   const tag = THEME.giftTags[product.id];
   return (
     <article
@@ -80,10 +83,13 @@ function ProductCard({
           src={product.cardImage ?? product.image}
           alt={product.name}
           fill
-          sizes="(min-width: 1024px) 360px, (min-width: 768px) 33vw, 100vw"
+          sizes="(min-width: 640px) 540px, 100vw"
           className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
         />
-        {tag && product.inStock && (
+        {product.badge && product.inStock && (
+          <span className="hb-tag absolute left-4 top-4 z-10 text-xs font-semibold">{product.badge}</span>
+        )}
+        {tag && product.inStock && !product.badge && (
           <span className="hb-tag absolute left-4 top-4 z-10 text-xs font-semibold">{tag}</span>
         )}
         {accessory && (
@@ -114,7 +120,7 @@ function ProductCard({
             {formatPriceCents(product.price)}
           </p>
         </div>
-        {display && <p className="mt-1 text-sm font-medium text-zinc-500">{display.detail}</p>}
+        {detail && <p className="mt-1 text-sm font-medium text-zinc-500">{detail}</p>}
         {bundleOfferLabel(product) && (
           <p className="mt-2 inline-flex w-fit rounded-full bg-[var(--hb-gold-soft)]/50 px-3 py-0.5 text-sm font-semibold text-[#6b4a0c]">
             {bundleOfferLabel(product)}
@@ -548,9 +554,14 @@ export default function HivebornShop({ videos = FALLBACK_SHORTS }: { videos?: re
           {THEME.productsHeading}
         </HolidayHeading>
         <p className="mx-auto mt-4 mb-12 max-w-xl text-center leading-relaxed text-zinc-600">{THEME.productsIntro}</p>
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-          {[...showcase, ...otherHoney].map((product, i) => (
-            <ProductCard key={product.id} product={product} onAdd={addToCart} featured={i === 1} />
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+          {[...showcase, ...otherHoney].map((product, i, all) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              onAdd={addToCart}
+              featured={all.length === 3 && i === 1}
+            />
           ))}
         </div>
       </section>

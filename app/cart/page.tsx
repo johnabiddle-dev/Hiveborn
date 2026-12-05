@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { COPY } from '@/lib/copy';
 import { lineFulfillmentLabel, planFulfillment } from '@/lib/fulfillment';
 import { withPickupCopyLinks } from '@/lib/pickup-maps-link';
-import { bundleCartNote, formatPriceCents, isPurchasable, itemTotalCents, withCatalogFields } from '@/lib/products';
+import { bundleCartNote, formatPriceCents, giftNotesForCart, isPurchasable, itemTotalCents, withCatalogFields } from '@/lib/products';
 
 interface CartItem {
   id: number;
@@ -118,7 +118,9 @@ export default function CartPage() {
         Continue to Checkout
       </Link>
 
-      <p className="text-center text-xs text-zinc-500 mt-4">{COPY.giftSetNote}</p>
+      {giftNotesForCart(cart.map((item) => item.id)).map((note) => (
+        <p key={note} className="text-center text-xs text-zinc-500 mt-4">{note}</p>
+      ))}
       <p className="text-center text-xs text-zinc-500 mt-2">{withPickupCopyLinks(COPY.cartPageNote)}</p>
     </div>
   );

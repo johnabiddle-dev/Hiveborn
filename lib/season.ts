@@ -46,7 +46,8 @@ export const SEASON_THEMES: Record<Season, SeasonTheme> = {
     secondaryCta: { label: 'Gift Guide', href: '#gift-guide' },
     productsKicker: 'Wrapped and ready to give',
     productsHeading: 'Christmas gift sets',
-    productsIntro: 'Every gift set comes in a gift bag with a wooden dipper. The 2 oz jar comes in a gold gift bag.',
+    productsIntro:
+      'Every gift set comes in a gift bag with a wooden dipper. The 2 oz jar comes in a gold gift bag. Keeper\'s Reserve is a limited latch-top jar in a red organza bag.',
     giftTags: { 3: 'The showstopper', 2: 'For teachers & coworkers', 9: 'Stocking stuffer' },
     showCharmSurprise: true,
     showGiftGuide: true,
@@ -65,7 +66,8 @@ export const SEASON_THEMES: Record<Season, SeasonTheme> = {
     secondaryCta: { label: 'Our story', href: '#story' },
     productsKicker: 'From our hives',
     productsHeading: 'Honey gift sets',
-    productsIntro: 'Every gift set comes in a gift bag with a wooden dipper. The 2 oz jar comes in a gold gift bag.',
+    productsIntro:
+      'Every gift set comes in a gift bag with a wooden dipper. The 2 oz jar comes in a gold gift bag. Keeper\'s Reserve is a limited latch-top jar in a red organza bag.',
     giftTags: { 3: 'Our biggest jar', 2: 'Everyday favorite', 9: 'Try a taste' },
     showCharmSurprise: false,
     showGiftGuide: false,

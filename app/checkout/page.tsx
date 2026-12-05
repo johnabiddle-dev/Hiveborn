@@ -11,7 +11,7 @@ import {
   planFulfillment,
   validateShipDestination,
 } from '@/lib/fulfillment';
-import { bundleCartNote, cartSubtotalCents, formatPriceCents, isPurchasable, itemTotalCents, withCatalogFields } from '@/lib/products';
+import { bundleCartNote, cartSubtotalCents, formatPriceCents, giftNotesForCart, isPurchasable, itemTotalCents, withCatalogFields } from '@/lib/products';
 import { withPickupCopyLinks } from '@/lib/pickup-maps-link';
 import { US_STATES } from '@/lib/us-states';
 import { formatCents, shippingQuotes } from '@/lib/shipping';
@@ -157,7 +157,14 @@ export default function Checkout() {
     <div className="max-w-2xl mx-auto px-6 py-12">
       <h1 className="text-4xl font-semibold tracking-tighter mb-2">Checkout</h1>
       <p className="text-sm text-zinc-600 mb-2">{withPickupCopyLinks(COPY.checkoutIntro)}</p>
-      <p className={`text-sm text-zinc-600 ${plan.hasHoneyItems ? 'mb-2' : 'mb-8'}`}>{COPY.giftSetNote}</p>
+      {giftNotesForCart(cart.map((item) => item.id)).map((note, index, notes) => {
+        const last = index === notes.length - 1;
+        return (
+          <p key={note} className={`text-sm text-zinc-600 ${last && !plan.hasHoneyItems ? 'mb-8' : 'mb-2'}`}>
+            {note}
+          </p>
+        );
+      })}
       {plan.hasHoneyItems && (
         <p className="text-sm text-red-900 leading-relaxed mb-8">
           {COPY.christmasBanner} {COPY.christmasBannerDetail}

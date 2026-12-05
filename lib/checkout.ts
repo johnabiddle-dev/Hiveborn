@@ -1,5 +1,13 @@
 import { planFulfillment, type FulfillmentPlan } from '@/lib/fulfillment';
-import { PRODUCTS, Product, cartSubtotalCents, chargeParts, isPublished } from '@/lib/products';
+import {
+  PRODUCTS,
+  Product,
+  cartSubtotalCents,
+  chargeParts,
+  inStoreOnlyNotice,
+  isInStoreOnly,
+  isPublished,
+} from '@/lib/products';
 
 export const MAX_QUANTITY_PER_ITEM = 99;
 
@@ -49,6 +57,14 @@ export function resolveCartItems(items: unknown): ResolveResult {
     const product = Number.isInteger(id) ? PRODUCT_BY_ID.get(id) : undefined;
     if (!isPublished(product)) {
       return { ok: false, error: `Unknown product in cart (id: ${String(i?.id)}).` };
+    }
+    if (isInStoreOnly(product)) {
+      return {
+        ok: false,
+        error:
+          inStoreOnlyNotice(product) ??
+          `${product.name} is available in store only and can't be purchased through our website checkout.`,
+      };
     }
     if (!product.inStock) {
       return { ok: false, error: `${product.name} is out of stock.` };

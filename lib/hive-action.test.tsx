@@ -63,17 +63,21 @@ test('hive action reel can render a fetched list without inventing clips', () =>
   assert.doesNotMatch(html, /<iframe|youtube-nocookie/i);
 });
 
-test("Keeper's Reserve page template shows the badge, tagline, price, and honey ship note", () => {
+test("Keeper's Reserve page template shows the badge, tagline, price, and in-store notice", () => {
   const src = readFileSync(new URL('../app/product/[slug]/page.tsx', import.meta.url), 'utf8');
   assert.match(src, /product\.badge/);
   assert.match(src, /product\.tagline/);
   assert.match(src, /formatPriceCents\(product\.price\)/);
   assert.match(src, /COPY\.honeyShipNote/);
+  assert.match(src, /<InStoreOnlyNotice/);
   assert.match(src, /<AddToCartButton/);
   const badgeAt = src.indexOf('product.badge');
   const titleAt = src.indexOf('<h1');
+  const descAt = src.indexOf('{product.description}');
+  const noticeAt = src.indexOf('<InStoreOnlyNotice');
   const addAt = src.indexOf('<AddToCartButton');
-  assert.ok(badgeAt > 0 && badgeAt < titleAt && titleAt < addAt);
+  assert.ok(badgeAt > 0 && badgeAt < titleAt && titleAt < descAt && descAt < noticeAt);
+  assert.ok(addAt > noticeAt);
 });
 
 test('homepage leads with the gift sets, then the story and hive action', () => {
@@ -95,8 +99,11 @@ test('homepage leads with the gift sets, then the story and hive action', () => 
   assert.match(html, /Keeper(?:'|&#x27;)s Reserve/);
   assert.match(html, /Limited, 21 jars/);
   assert.match(html, /Limited batch, 21 jars/);
+  assert.match(html, /late season honey pull/);
+  assert.match(html, /In store only at Battlefield Gelato/);
   assert.doesNotMatch(html, /18 jars|local shop/i);
   assert.match(html, /Add to Cart/);
+  assert.equal((html.match(/Add to Cart/g) ?? []).length, 5);
   if (THEME.showCharmSurprise) {
     assert.equal((html.match(/Christmas charm surprise/g) ?? []).length, 4);
   }

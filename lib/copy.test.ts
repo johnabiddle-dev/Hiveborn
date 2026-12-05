@@ -16,7 +16,7 @@ import {
   successFulfillmentMessage,
 } from './fulfillment';
 import { existsSync } from 'node:fs';
-import { resolveCartItems, toStripeLineItems } from './checkout';
+import { resolveCartItems } from './checkout';
 import {
   ACCESSORY_PRODUCTS,
   HONEY_PRODUCTS,
@@ -24,6 +24,8 @@ import {
   PUBLISHED_PRODUCTS,
   getProductById,
   giftNotesForCart,
+  inStoreOnlyLabel,
+  inStoreOnlyNotice,
   isPurchasable,
 } from './products';
 
@@ -155,7 +157,16 @@ test('catalog guards stay in place', () => {
   assert.equal(reserve.badge, 'Limited, 21 jars');
   assert.equal(reserve.price, 1200);
   assert.equal(reserve.inStock, true);
-  assert.equal(isPurchasable(KEEPERS_RESERVE_ID), true);
+  assert.equal(reserve.soldOut, undefined);
+  assert.equal(reserve.inStoreOnly, true);
+  assert.equal(reserve.inStoreLocation, 'Battlefield Gelato');
+  assert.equal(isPurchasable(KEEPERS_RESERVE_ID), false);
+  assert.equal(inStoreOnlyLabel(reserve), 'In store only at Battlefield Gelato');
+  assert.equal(
+    inStoreOnlyNotice(reserve),
+    "Available in store only at Battlefield Gelato. Keeper's Reserve can't be purchased through our website checkout.",
+  );
+  assert.match(reserve.description, /Keeper's Reserve is our late season honey pull\./);
   assert.equal(reserve.kind, 'honey');
   assert.equal(reserve.fulfillment, 'pickup_or_va_ship');
   assert.equal(reserve.bundle, undefined);
@@ -175,6 +186,7 @@ test('catalog guards stay in place', () => {
   assert.match(reserveText, /wooden honey dipper|wooden dipper/i);
   assert.match(reserveText, /Limited batch, 21 jars/);
   assert.match(reserveText, /Limited, 21 jars/);
+  assert.match(reserveText, /late season honey pull/);
   // 5.6 oz is this jar. A bare "6 oz" product is still forbidden.
   assert.doesNotMatch(reserveText, /(?<![\d.])6\s*oz/i);
   assert.doesNotMatch(reserveText, /\$14|18 jars|local shop|saturday|reaper|hot honey|runaway|22844/i);
@@ -182,22 +194,16 @@ test('catalog guards stay in place', () => {
     assert.equal(existsSync(new URL(`../public${photo.src}`, import.meta.url)), true, photo.src);
   }
   const resolved = resolveCartItems([{ id: KEEPERS_RESERVE_ID, quantity: 1, price: 1 }]);
-  assert.equal(resolved.ok, true);
-  if (resolved.ok) {
-    assert.equal(resolved.resolvedItems[0].price, 1200);
-    assert.equal(resolved.resolvedItems[0].name, "Keeper's Reserve");
-    assert.equal(resolved.hasHoneyItems, true);
-    const lines = toStripeLineItems(resolved.resolvedItems);
-    assert.equal(lines.length, 1);
-    assert.equal(lines[0].price_data.unit_amount, 1200);
-    assert.equal(lines[0].quantity, 1);
-    const pickup = resolved.plan(true);
-    assert.equal(pickup.honeyHousePickup, true);
-    assert.equal(pickup.shippedJarCount, 0);
-    const shipped = resolved.plan(false);
-    assert.equal(shipped.honeyShips, true);
-    assert.equal(shipped.shippedJarCount, 1);
+  assert.equal(resolved.ok, false);
+  if (!resolved.ok) {
+    assert.match(resolved.error, /Available in store only at Battlefield Gelato/);
+    assert.match(resolved.error, /can't be purchased through our website checkout/);
   }
+  const mixed = resolveCartItems([
+    { id: 2, quantity: 1, price: 1 },
+    { id: KEEPERS_RESERVE_ID, quantity: 1, price: 1 },
+  ]);
+  assert.equal(mixed.ok, false);
   assert.deepEqual(giftNotesForCart([KEEPERS_RESERVE_ID]), [reserve.footnote]);
   assert.deepEqual(giftNotesForCart([3]), [COPY.giftSetNote]);
   assert.deepEqual(giftNotesForCart([3, KEEPERS_RESERVE_ID]), [COPY.giftSetNote, reserve.footnote]);

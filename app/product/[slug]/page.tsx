@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation';
 import { PickupConversionCta } from '@/app/pickup-conversion-cta';
 import { COPY } from '@/lib/copy';
 import { withPickupCopyLinks } from '@/lib/pickup-maps-link';
-import { bundleOfferLabel, formatPriceCents, getPublishedProductBySlug, PUBLISHED_PRODUCTS, unavailableLabel } from '@/lib/products';
+import { InStoreOnlyNotice } from '@/app/in-store-notice';
+import { bundleOfferLabel, formatPriceCents, getPublishedProductBySlug, isInStoreOnly, PUBLISHED_PRODUCTS, unavailableLabel } from '@/lib/products';
 import AddToCartButton from './add-to-cart-button';
 import { THEME } from '@/lib/season';
 import { SITE_URL } from '@/lib/site';
@@ -47,7 +48,11 @@ export default async function ProductPage({ params }: Props) {
       url: `${SITE_URL}/product/${product.slug}`,
       priceCurrency: 'USD',
       price: (product.price / 100).toFixed(2),
-      availability: product.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      availability: isInStoreOnly(product)
+        ? 'https://schema.org/InStoreOnly'
+        : product.inStock
+          ? 'https://schema.org/InStock'
+          : 'https://schema.org/OutOfStock',
     },
   };
 
@@ -112,31 +117,37 @@ export default async function ProductPage({ params }: Props) {
               {bundleOfferLabel(product)}. Each set of {product.bundle.quantity} in your cart is {formatPriceCents(product.bundle.price)}; any jars beyond a full set stay {formatPriceCents(product.price)} each.
             </p>
           )}
-          {THEME.showCharmSurprise && product.kind === 'honey' && product.inStock && (
+          {THEME.showCharmSurprise && product.kind === 'honey' && product.inStock && !isInStoreOnly(product) && (
             <div className="mt-4 rounded-2xl border border-red-900/15 bg-[#fbf6ee] px-4 py-3">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-red-900">{COPY.christmasBadge}</p>
               <p className="text-sm text-zinc-700 mt-1 leading-relaxed">{COPY.christmasBanner} {COPY.christmasBannerDetail}</p>
             </div>
           )}
           <p className="text-zinc-700 mt-5 leading-relaxed">{product.description}</p>
-          {accessory ? (
-            <p className="text-sm text-zinc-600 mt-5 leading-relaxed bg-amber-50 border border-amber-200 rounded-2xl p-4">
-              {COPY.accessoryPageShipNote}
-            </p>
+          {isInStoreOnly(product) ? (
+            <InStoreOnlyNotice product={product} className="mt-5" />
           ) : (
-            <p className="text-sm text-zinc-600 mt-5 leading-relaxed">
-              {withPickupCopyLinks(product.kind === 'honey' ? COPY.honeyShipNote : COPY.otherShipNote)}
-            </p>
+            <>
+              {accessory ? (
+                <p className="text-sm text-zinc-600 mt-5 leading-relaxed bg-amber-50 border border-amber-200 rounded-2xl p-4">
+                  {COPY.accessoryPageShipNote}
+                </p>
+              ) : (
+                <p className="text-sm text-zinc-600 mt-5 leading-relaxed">
+                  {withPickupCopyLinks(product.kind === 'honey' ? COPY.honeyShipNote : COPY.otherShipNote)}
+                </p>
+              )}
+              <div className="mt-8">
+                <AddToCartButton product={product} />
+              </div>
+            </>
           )}
-          <div className="mt-8">
-            <AddToCartButton product={product} />
-          </div>
           <p className="text-xs text-zinc-500 mt-4">
             {accessory
               ? withPickupCopyLinks('Questions about honey pickup still go to johnabiddle@gmail.com / 540-400-4586. This lid ships from a supplier, not from the house.')
               : (product.footnote ?? COPY.giftSetNote)}
           </p>
-          {!accessory && <PickupConversionCta compact className="mt-4" />}
+          {!accessory && !isInStoreOnly(product) && <PickupConversionCta compact className="mt-4" />}
         </div>
       </div>
     </div>

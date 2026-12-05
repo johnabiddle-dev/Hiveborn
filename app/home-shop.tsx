@@ -10,6 +10,7 @@ import {
   HONEY_PRODUCTS,
   HOUSE_PRODUCTS,
   Product,
+  isInStoreOnly,
   isPurchasable,
   unavailableLabel,
   bundleCartNote,
@@ -22,6 +23,7 @@ import {
   KEEPERS_RESERVE_ID,
   withCatalogFields,
 } from '@/lib/products';
+import { InStoreOnlyNotice } from '@/app/in-store-notice';
 import { OrderContactStrip, PickupConversionCta } from '@/app/pickup-conversion-cta';
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_TEL, COPY, PICKUP_LOCATION, PICKUP_TEXT_NOTE } from '@/lib/copy';
 import { markOrderIntent } from '@/lib/order-intent';
@@ -127,10 +129,14 @@ function ProductCard({
           </p>
         )}
         <p className="mt-3 text-sm leading-relaxed text-zinc-600 line-clamp-4">{product.description}</p>
-        <p className="mt-3 flex items-center gap-1.5 text-xs font-medium text-[var(--hb-evergreen)]">
-          <MapPin size={13} aria-hidden="true" /> {shortShipLine(product)}
-        </p>
-        {product.inStock ? (
+        {!isInStoreOnly(product) && (
+          <p className="mt-3 flex items-center gap-1.5 text-xs font-medium text-[var(--hb-evergreen)]">
+            <MapPin size={13} aria-hidden="true" /> {shortShipLine(product)}
+          </p>
+        )}
+        {isInStoreOnly(product) ? (
+          <InStoreOnlyNotice product={product} compact className="mt-auto mt-6 w-full" />
+        ) : product.inStock ? (
           <button
             onClick={() => onAdd(product)}
             className="hb-btn mt-auto mt-6 w-full py-3 rounded-2xl font-medium flex items-center justify-center gap-2 active:scale-[0.985] transition-all"
@@ -498,7 +504,7 @@ export default function HivebornShop({ videos = FALLBACK_SHORTS }: { videos?: re
   }, [cart]);
 
   const addToCart = (product: Product, quantity = 1) => {
-    if (!product.inStock) return;
+    if (!isPurchasable(product.id)) return;
     const add = Number.isInteger(quantity) && quantity > 0 ? quantity : 1;
     markOrderIntent();
     track('add_to_cart', {

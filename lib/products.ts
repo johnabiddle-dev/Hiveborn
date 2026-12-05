@@ -35,6 +35,13 @@ export interface Product {
   inStock: boolean;
   /** When true (and inStock is false), the SKU shows "Sold out" instead of "Coming soon". */
   soldOut?: boolean;
+  /**
+   * Listed on the site, but not sold through the cart or Stripe checkout.
+   * Price stays visible. The shop shows an in-store notice instead of Add to Cart.
+   */
+  inStoreOnly?: boolean;
+  /** Store name for the in-store notice, such as "Battlefield Gelato". */
+  inStoreLocation?: string;
   kind: ProductKind;
   fulfillment: Fulfillment;
   /** Optional Amazon reference ASIN for sourcing — not a buy link. */
@@ -130,7 +137,7 @@ export const PRODUCTS: Product[] = [
     badge: 'Limited, 21 jars',
     price: 1200,
     description:
-      'A small batch of raw, unfiltered honey in a 5.6 oz glass jar with a wire latch and rubber gasket. Gift-wrapped in a red organza bag with a wooden honey dipper. Fresh, hand-harvested from the hive.',
+      "Keeper's Reserve is our late season honey pull. A small batch of raw, unfiltered honey in a 5.6 oz glass jar with a wire latch and rubber gasket. Gift-wrapped in a red organza bag with a wooden honey dipper. Fresh, hand-harvested from the hive.",
     image: '/images/keepers-reserve-web.jpg',
     cardImage: '/images/keepers-reserve-web.jpg',
     photos: [
@@ -146,11 +153,13 @@ export const PRODUCTS: Product[] = [
     footnote:
       "Keeper's Reserve is a gift set: a latch-top glass jar of honey, a red organza bag, and a wooden dipper.",
     inStock: true,
+    inStoreOnly: true,
+    inStoreLocation: 'Battlefield Gelato',
     kind: 'honey',
     fulfillment: 'pickup_or_va_ship',
-    // Batch of 21. Three jars went to a local shop, so 18 are the website's share.
-    // There is no remaining-count in this catalog (same as the other gift sets): inStock is the only switch.
-    // When those 18 are gone, set inStock: false and soldOut: true. Leave the 21-jar badge as the batch line.
+    // Listed at $12 and not marked sold out. Checkout is closed: in store only at Battlefield Gelato.
+    // Batch of 21. There is no remaining-count in this catalog: inStock is the sold-out switch.
+    // When the batch is gone, set inStock: false and soldOut: true. Leave the 21-jar badge as the batch line.
   },
   {
     id: 6,
@@ -253,9 +262,29 @@ export function unavailableLabel(product: Pick<Product, 'soldOut'>): string {
   return product.soldOut ? COPY.soldOut : COPY.comingSoon;
 }
 
+export function isInStoreOnly(product: Pick<Product, 'inStoreOnly'> | undefined): boolean {
+  return product?.inStoreOnly === true;
+}
+
+/** Short card label, e.g. "In store only at Battlefield Gelato". */
+export function inStoreOnlyLabel(product: Pick<Product, 'inStoreOnly' | 'inStoreLocation'>): string | null {
+  if (!isInStoreOnly(product)) return null;
+  const place = product.inStoreLocation?.trim();
+  return place ? `In store only at ${place}` : 'In store only';
+}
+
+/** Product-page notice. Not a control. */
+export function inStoreOnlyNotice(
+  product: Pick<Product, 'name' | 'inStoreOnly' | 'inStoreLocation'>,
+): string | null {
+  if (!isInStoreOnly(product)) return null;
+  const place = product.inStoreLocation?.trim() || 'the store';
+  return `Available in store only at ${place}. ${product.name} can't be purchased through our website checkout.`;
+}
+
 export function isPurchasable(id: number): boolean {
   const product = getProductById(id);
-  return isPublished(product) && product?.inStock === true;
+  return isPublished(product) && product.inStock === true && !isInStoreOnly(product);
 }
 
 /** Overlay catalog name/price/description so cart copy cannot stay stale in localStorage. */

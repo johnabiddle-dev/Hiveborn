@@ -91,6 +91,17 @@ test('archived hot honey cannot resolve', () => {
   assert.equal(resolved.ok, false);
 });
 
+test("Keeper's Reserve is rejected at checkout", () => {
+  const alone = resolveCartItems([{ id: KEEPERS_RESERVE_ID, quantity: 1, price: 1200 }]);
+  assert.equal(alone.ok, false);
+  if (!alone.ok) assert.match(alone.error, /Battlefield Gelato/);
+  const mixed = resolveCartItems([
+    { id: 3, quantity: 1 },
+    { id: KEEPERS_RESERVE_ID, quantity: 1 },
+  ]);
+  assert.equal(mixed.ok, false);
+});
+
 test('retired 6 oz gift set is rejected at checkout', () => {
   const resolved = resolveCartItems([{ id: 8, quantity: 1, price: 1200 }]);
   assert.equal(resolved.ok, false);

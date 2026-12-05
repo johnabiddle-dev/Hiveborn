@@ -5,11 +5,16 @@ import { useRouter } from 'next/navigation';
 import { track } from '@vercel/analytics';
 import { Plus } from 'lucide-react';
 import { markOrderIntent } from '@/lib/order-intent';
-import { isPurchasable, unavailableLabel, type Product } from '@/lib/products';
+import { InStoreOnlyNotice } from '@/app/in-store-notice';
+import { isInStoreOnly, isPurchasable, unavailableLabel, type Product } from '@/lib/products';
 
 export default function AddToCartButton({ product }: { product: Product }) {
   const router = useRouter();
   const [added, setAdded] = useState(false);
+
+  if (isInStoreOnly(product)) {
+    return <InStoreOnlyNotice product={product} />;
+  }
 
   if (!product.inStock || !isPurchasable(product.id)) {
     return (
@@ -25,6 +30,7 @@ export default function AddToCartButton({ product }: { product: Product }) {
   }
 
   const addToCart = () => {
+    if (!isPurchasable(product.id)) return;
     markOrderIntent();
     track('add_to_cart', {
       productName: product.name,

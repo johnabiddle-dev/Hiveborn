@@ -59,7 +59,8 @@ const nextConfig: NextConfig = {
       permanent('/accessibility-statement', '/'),
       permanent('/terms-conditions', '/'),
       permanent('/privacy-policy', '/'),
-      permanent('/refund-policy', '/'),
+      permanent('/refund-policy', '/returns'),
+      permanent('/return-policy', '/returns'),
     ];
   },
 };

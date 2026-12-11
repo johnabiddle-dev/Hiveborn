@@ -25,7 +25,7 @@ import {
 } from '@/lib/products';
 import { InStoreOnlyNotice } from '@/app/in-store-notice';
 import { OrderContactStrip, PickupConversionCta } from '@/app/pickup-conversion-cta';
-import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_TEL, COPY, PICKUP_LOCATION, PICKUP_TEXT_NOTE } from '@/lib/copy';
+import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_TEL, COPY, PICKUP_LOCATION, PICKUP_TEXT_NOTE, RETURNS_PATH } from '@/lib/copy';
 import { markOrderIntent } from '@/lib/order-intent';
 import { lineFulfillmentLabel, planFulfillment } from '@/lib/fulfillment';
 import { HiveActionSection } from '@/app/hive-action';
@@ -476,7 +476,18 @@ function PickupShipping() {
           </div>
         </div>
         <div className="mt-8 flex flex-col items-center justify-center gap-2 text-center text-sm text-zinc-700 sm:flex-row sm:gap-6">
-          <span className="inline-flex items-center gap-2"><ShieldCheck size={16} className="text-[var(--hb-evergreen)]" aria-hidden="true" /> Satisfaction guaranteed: not happy? Contact us within 30 days.</span>
+          <span className="inline-flex items-center gap-2">
+            <ShieldCheck size={16} className="shrink-0 text-[var(--hb-evergreen)]" aria-hidden="true" />
+            <span>
+              {COPY.returnsHomeLine}{' '}
+              <Link
+                href={RETURNS_PATH}
+                className="font-medium text-[var(--hb-evergreen)] underline decoration-[var(--hb-gold)] decoration-2 underline-offset-4 hover:text-[var(--hb-accent)]"
+              >
+                Returns policy
+              </Link>
+            </span>
+          </span>
           <span className="inline-flex items-center gap-2"><ShieldCheck size={16} className="text-[var(--hb-evergreen)]" aria-hidden="true" /> Secure checkout with Stripe</span>
         </div>
       </div>

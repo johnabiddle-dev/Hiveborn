@@ -6,7 +6,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { OrderContactBanner, StickyMobilePickupBar } from "@/app/order-contact-banner";
 import { PreferredSourceButton } from "@/app/preferred-source-button";
 import { SocialLinks } from "@/app/social-links";
-import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_TEL, COPY } from "@/lib/copy";
+import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_TEL, COPY, RETURNS_PATH } from "@/lib/copy";
 import { SOCIAL_LINKS } from "@/lib/social";
 import { ACTIVE_SEASON, THEME } from "@/lib/season";
 import { SITE_URL } from "@/lib/site";
@@ -75,6 +75,14 @@ const businessJsonLd = {
   },
   areaServed: { "@type": "State", name: "Virginia" },
   sameAs: SOCIAL_LINKS.map((link) => link.href),
+  hasMerchantReturnPolicy: {
+    "@type": "MerchantReturnPolicy",
+    name: "Hiveborn returns policy",
+    url: `${SITE_URL}${RETURNS_PATH}`,
+    merchantReturnLink: `${SITE_URL}${RETURNS_PATH}`,
+    applicableCountry: "US",
+    returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
+  },
 };
 
 const NAV_LINKS = [
@@ -167,6 +175,11 @@ export default function RootLayout({
                 <a href={`mailto:${CONTACT_EMAIL}`} className="underline underline-offset-4 hover:text-white">{CONTACT_EMAIL}</a>
               </p>
               <p className="mt-2 text-xs text-[#cfc6b4]">{COPY.footerHoney}</p>
+              <p className="mt-3">
+                <Link href={RETURNS_PATH} className="underline underline-offset-4 hover:text-white">
+                  Returns policy
+                </Link>
+              </p>
             </div>
             <div className="text-sm text-[#e9e2d3]">
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--hb-gold-soft)]">Follow the hives</p>
@@ -179,8 +192,11 @@ export default function RootLayout({
             </div>
           </div>
           <div className="border-t border-white/10">
-            <div className="max-w-6xl mx-auto px-6 py-4 text-xs text-[#cfc6b4]">
-              © {new Date().getFullYear()} Hiveborn LLC · New Market, Virginia
+            <div className="max-w-6xl mx-auto flex flex-wrap items-center gap-x-3 gap-y-2 px-6 py-4 text-xs text-[#cfc6b4]">
+              <span>© {new Date().getFullYear()} Hiveborn LLC · New Market, Virginia</span>
+              <Link href={RETURNS_PATH} className="underline underline-offset-4 hover:text-white">
+                Returns policy
+              </Link>
             </div>
           </div>
         </footer>

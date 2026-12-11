@@ -118,4 +118,20 @@ export const COPY = {
   anySizeTitle: 'A gift of any size for anyone',
   anySizeBody:
     'Everybody loves local honey: $7 2 oz jar, $18 three-pack, $15 10 oz, $25 20 oz. Every order could be a lucky one with a Christmas charm and red gift bag.',
+  returnsKicker: 'New Market, Virginia',
+  returnsHeading: 'Returns policy',
+  returnsIntro:
+    'Hiveborn is a small family apiary in New Market, Virginia. We keep the bees, harvest the honey by hand, and jar it ourselves. This covers orders placed on hiveborn.com.',
+  returnsNoReturnsHeading: 'No returns and no exchanges',
+  returnsNoReturns:
+    'Because raw honey is a food product, all sales are final. Hiveborn does not accept returns or exchanges.',
+  returnsDamagedHeading: 'Damaged product or a broken jar',
+  returnsDamaged: 'If a jar arrives broken or damaged, we handle it case by case.',
+  returnsDamagedContact: `Email ${CONTACT_EMAIL} or text ${CONTACT_PHONE} and tell us what arrived.`,
+  returnsMetaDescription:
+    'Hiveborn does not accept returns or exchanges. Because raw honey is a food product, all sales are final. If a jar arrives broken or damaged, we handle it case by case.',
+  returnsHomeLine: 'All sales are final.',
 };
+
+/** Public path for the returns policy. Linked from the footer and pickup section. */
+export const RETURNS_PATH = '/returns';

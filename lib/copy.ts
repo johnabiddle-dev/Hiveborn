@@ -1,3 +1,15 @@
+import { groundAdvantageCents, priorityMailCents } from '@/lib/shipping';
+
+function shippingDollars(cents: number): string {
+  const text = (cents / 100).toFixed(2);
+  return `$${text.endsWith('.00') ? text.slice(0, -3) : text}`;
+}
+
+const GROUND_START = shippingDollars(groundAdvantageCents(1));
+const PRIORITY_START = shippingDollars(priorityMailCents(1));
+const GROUND_EIGHT = shippingDollars(groundAdvantageCents(8));
+const PRIORITY_EIGHT = shippingDollars(priorityMailCents(8));
+
 export const CONTACT_EMAIL = 'johnabiddle@gmail.com';
 export const CONTACT_PHONE = '540-400-4586';
 export const CONTACT_PHONE_TEL = '5404004586';
@@ -39,7 +51,7 @@ export const COPY = {
     'Mason-jar lids and pumps for jars you already own, or as an add-on for our gift jars if the mouth size matches. These are not Hiveborn honey. A supplier dropships them from overseas (often China; typically 2–4 weeks).',
   cartDrawerNote: `${PICKUP_OR_SHIP_TAGLINE} Pickup in ${PICKUP_LOCATION} is free. Questions? ${PICKUP_CONTACT}.`,
   pickupScheduleNote: PICKUP_SCHEDULE_NOTE,
-  pickupShippingBlurb: `${PICKUP_OR_SHIP_TAGLINE} Pickup in ${PICKUP_LOCATION} is free. ${PICKUP_TEXT_NOTE} Questions? ${PICKUP_CONTACT}. USPS Ground Advantage starts at $12 and is free on orders $100+; USPS Priority Mail is also available. Honey ships in Virginia only. Summer Lotion and Dipper ship continental US.`,
+  pickupShippingBlurb: `${PICKUP_OR_SHIP_TAGLINE} Pickup in ${PICKUP_LOCATION} is free. ${PICKUP_TEXT_NOTE} Questions? ${PICKUP_CONTACT}. USPS Ground Advantage starts at ${GROUND_START} and USPS Priority Mail starts at ${PRIORITY_START}. Both increase with the number and size of jars, and shipped orders always pay shipping. Eight 10 oz jars is ${GROUND_EIGHT} Ground Advantage or ${PRIORITY_EIGHT} Priority Mail. Honey ships in Virginia only. Summer Lotion and Dipper ship continental US.`,
   footerPickup: 'Pickup in New Market, VA · Ships anywhere in Virginia · Text or email:',
   footerHoney: 'Honey ships in Virginia only.',
   cartPageNote: `${PICKUP_OR_SHIP_TAGLINE} Pickup in ${PICKUP_LOCATION} is free. ${PICKUP_TEXT_NOTE} Questions? ${PICKUP_CONTACT}. Honey ships in Virginia only.`,
@@ -57,7 +69,7 @@ export const COPY = {
   checkoutShippingAccessory: 'Kitchen add-on shipping (supplier dropship)',
   checkoutShippingSplit: 'Kitchen add-on shipping (honey is pickup)',
   checkoutPickupTotal: 'Pickup total',
-  checkoutShippingNote: 'Shipping is calculated at checkout by jar count. USPS Ground Advantage: $12 for 1–2 jars, $14 for 3–4, $18 for 5–8 — free on orders $100+. USPS Priority Mail: $16 / $19 / $22. Honey ships in Virginia only. Summer Lotion and Dipper ship continental US.',
+  checkoutShippingNote: `Shipping is calculated at checkout from the packed weight of the jars. Shipped orders always pay shipping. USPS Ground Advantage starts at ${GROUND_START} and USPS Priority Mail starts at ${PRIORITY_START}. Eight 10 oz jars is ${GROUND_EIGHT} Ground Advantage or ${PRIORITY_EIGHT} Priority Mail; heavier jars cost more. Honey ships in Virginia only. Summer Lotion and Dipper ship continental US.`,
   checkoutSplitBanner:
     'Split fulfillment: honey gift sets stay pickup in New Market, VA (we’ll text you the address and time). Kitchen add-ons ship separately to the address below — a supplier dropships them from overseas (often China; typically 2–4 weeks). Hiveborn does not inventory or ship the lids.',
   checkoutAccessoryOnlyNote:

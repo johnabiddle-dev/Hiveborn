@@ -33,6 +33,7 @@ import { HolidayHeading } from '@/app/holiday-mark';
 import { CHRISTMAS_CHARM_PHOTOS } from '@/lib/christmas';
 import { withPickupCopyLinks } from '@/lib/pickup-maps-link';
 import { ACTIVE_SEASON, HOLIDAY_ORDER_BY, THEME } from '@/lib/season';
+import { formatCents, groundAdvantageCents, priorityMailCents } from '@/lib/shipping';
 import { FALLBACK_SHORTS, type HiveShort } from '@/lib/youtube-feed';
 
 interface CartItem extends Product {
@@ -460,7 +461,7 @@ function PickupShipping() {
             <Truck className="text-[var(--hb-accent)]" aria-hidden="true" />
             <h3 className="font-display mt-3 text-xl font-semibold text-[var(--hb-evergreen)]">Shipped anywhere in Virginia</h3>
             <p className="mt-2 text-sm leading-relaxed text-zinc-600">
-              USPS Ground Advantage starts at $12 and is free on orders $100+. Priority Mail is available too. Honey ships in Virginia only; Summer Lotion and Dippers ship continental US.
+              USPS Ground Advantage starts at {formatCents(groundAdvantageCents(1))} and USPS Priority Mail starts at {formatCents(priorityMailCents(1))}. Both go up with the number and size of jars, and shipped orders always pay shipping. Honey ships in Virginia only; Summer Lotion and Dippers ship continental US.
             </p>
           </div>
           <div className="rounded-[1.5rem] bg-white p-6 ring-1 ring-[var(--hb-gold)]/30">

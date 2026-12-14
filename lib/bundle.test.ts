@@ -73,7 +73,6 @@ test('stripe line items for 1, 3, and 4 two-oz jars match the bundle total', () 
     const pickupShipping = buildStripeShippingOptions({
       pickup: true,
       jars: pickup.shippedJarCount,
-      subtotalCents: cents,
     });
     assert.equal(pickupShipping.length, 1);
     assert.equal(pickupShipping[0].shipping_rate_data.fixed_amount.amount, 0);
@@ -83,11 +82,15 @@ test('stripe line items for 1, 3, and 4 two-oz jars match the bundle total', () 
     const shipOptions = buildStripeShippingOptions({
       pickup: false,
       jars: shipped.shippedJarCount,
-      subtotalCents: cents,
+      items: [{ id: TWO_OZ_GIFT_JAR_ID, quantity }],
     });
     const ground = shipOptions[0].shipping_rate_data.fixed_amount.amount;
+    const priority = shipOptions[1].shipping_rate_data.fixed_amount.amount;
+    assert.ok(ground > 0);
+    assert.ok(priority > ground);
+    // 2 oz jars are about 0.5 lb packed, plus 1 lb of box. One jar bills as 2 lb; three or four bill as 3 lb.
     if (quantity === 1) assert.equal(ground, 1200);
-    if (quantity === 3 || quantity === 4) assert.equal(ground, 1400);
+    if (quantity === 3 || quantity === 4) assert.equal(ground, 1250);
   }
 });
 

@@ -14,7 +14,7 @@ import {
 import { bundleCartNote, cartSubtotalCents, formatPriceCents, giftNotesForCart, isPurchasable, itemTotalCents, withCatalogFields } from '@/lib/products';
 import { withPickupCopyLinks } from '@/lib/pickup-maps-link';
 import { US_STATES } from '@/lib/us-states';
-import { formatCents, shippingQuotes } from '@/lib/shipping';
+import { formatCents, shippingQuotesForLines } from '@/lib/shipping';
 
 interface CartItem {
   id: number;
@@ -44,8 +44,8 @@ export default function Checkout() {
   const plan = planFulfillment(cart, isPickup);
   const productsTotalCents = cartSubtotalCents(cart);
   // Preview only — the server recomputes everything. Hiveborn shipping is chosen on
-  // the Stripe page (USPS Ground Advantage default, or Priority Mail) by jar count.
-  const quotes = shippingQuotes(plan.shippedJarCount, productsTotalCents);
+  // the Stripe page (USPS Ground Advantage default, or Priority Mail) from packed weight.
+  const quotes = plan.shippedJarCount > 0 ? shippingQuotesForLines(cart) : [];
   const groundQuote = quotes.find((q) => q.method === 'usps_ground_advantage');
   const priorityQuote = quotes.find((q) => q.method === 'usps_priority_mail');
   const dropshipCents = calculateDropshipCents(plan.accessoryLineCount);
@@ -210,11 +210,10 @@ export default function Checkout() {
               <div>
                 Shipping — USPS Ground Advantage ({plan.shippedJarCount} jar{plan.shippedJarCount === 1 ? '' : 's'})
               </div>
-              <div>{groundQuote.amountCents === 0 ? 'Free' : formatCents(groundQuote.amountCents)}</div>
+              <div>{formatCents(groundQuote.amountCents)}</div>
             </div>
             <div className="text-xs text-zinc-500 mt-0.5">
               Or USPS Priority Mail for {formatCents(priorityQuote.amountCents)}. Choose on the secure Stripe page.
-              {groundQuote.amountCents === 0 ? ' Ground Advantage is free on orders $100+.' : ''}
             </div>
           </div>
         ) : null}

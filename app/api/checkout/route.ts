@@ -35,10 +35,11 @@ export async function POST(request: NextRequest) {
     // Shipping is server authoritative. The client-provided shipping cost is
     // intentionally ignored so it cannot be reduced to zero via tampering.
     //
-    // Hiveborn items (honey + house) are priced by TOTAL JAR COUNT (sum of
-    // quantities) via Stripe Checkout shipping_options: free pickup in New Market
-    // (default), or USPS Ground Advantage / USPS Priority Mail. Honey still ships
-    // to Virginia only (validated above).
+    // Hiveborn items (honey + house) are priced from packed jar weight via
+    // Stripe Checkout shipping_options: free pickup in New Market, or paid
+    // USPS Ground Advantage / USPS Priority Mail at every cart size. A 20 oz
+    // jar weighs more than a 10 oz jar. Order subtotal does not waive shipping.
+    // Honey still ships to Virginia only (validated above).
     const productSubtotalCents = subtotalCents(resolvedItems);
     // Accessory-only carts (no Hiveborn items) get no shipping_options; their
     // dropship charge is the separate line item below.
@@ -47,7 +48,7 @@ export async function POST(request: NextRequest) {
         ? buildStripeShippingOptions({
             pickup: plan.honeyHousePickup,
             jars: plan.shippedJarCount,
-            subtotalCents: productSubtotalCents,
+            items: resolvedItems,
           })
         : [];
 

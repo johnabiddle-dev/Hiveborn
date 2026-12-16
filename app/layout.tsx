@@ -7,6 +7,7 @@ import { OrderContactBanner, StickyMobilePickupBar } from "@/app/order-contact-b
 import { PreferredSourceButton } from "@/app/preferred-source-button";
 import { SocialLinks } from "@/app/social-links";
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_TEL, COPY, RETURNS_PATH } from "@/lib/copy";
+import { GIVEAWAY_PATH } from "@/lib/giveaway";
 import { SOCIAL_LINKS } from "@/lib/social";
 import { ACTIVE_SEASON, THEME } from "@/lib/season";
 import { SITE_URL } from "@/lib/site";
@@ -89,6 +90,7 @@ const NAV_LINKS = [
   { href: "/#products", label: "Shop" },
   ...(THEME.showGiftGuide ? [{ href: "/#gift-guide", label: "Gift Guide" }] : []),
   { href: "/gallery", label: "Gallery" },
+  { href: GIVEAWAY_PATH, label: "Giveaway" },
   { href: "/#story", label: "Our Story" },
   { href: "/#pickup-shipping", label: "Pickup & Shipping" },
 ];
@@ -130,7 +132,11 @@ export default function RootLayout({
                   key={link.href}
                   href={link.href}
                   className={`whitespace-nowrap hover:text-[var(--hb-gold-soft)] ${
-                    link.label === "Shop" || link.label === "Gallery" ? "" : "hidden lg:inline"
+                    link.label === "Shop" || link.label === "Gallery"
+                      ? ""
+                      : link.label === "Giveaway"
+                        ? "hidden sm:inline"
+                        : "hidden lg:inline"
                   }`}
                 >
                   {link.label}
@@ -159,9 +165,12 @@ export default function RootLayout({
               <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#e9e2d3]">
                 Raw, unfiltered honey from our family’s hives in New Market, Virginia. Hand-harvested and jarred for gifting.
               </p>
-              <p className="mt-4">
+              <p className="mt-4 flex gap-4">
                 <Link href="/gallery" className="text-sm underline underline-offset-4 hover:text-white">
                   Gallery
+                </Link>
+                <Link href={GIVEAWAY_PATH} className="text-sm underline underline-offset-4 hover:text-white">
+                  Giveaway
                 </Link>
               </p>
             </div>

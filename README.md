@@ -28,7 +28,21 @@ You monitor orders primarily through the Stripe dashboard (Payments section). Th
 
   - `RESEND_API_KEY=re_...`
 
+  - `BLOB_READ_WRITE_TOKEN` — created by the private Blob store **hiveborn-giveaway** (Production, Preview, and Development). Giveaway entries are not orders and do not use Stripe.
+
 After changing any of these, redeploy.
+
+## Christmas giveaway
+
+`/giveaway` takes one free form entry per person for a 10 oz honey gift set. An online order that includes a 10 oz or 20 oz gift set, placed through December 20, 2026, counts as 10 entries. Orders of only small add-ons, such as a dipper, do not. Those order entries are not imported here — tally them from the order records at the drawing. Form submissions are stored as one private JSON file:
+
+`giveaway/2026-christmas/entries.json` in the **hiveborn-giveaway** Blob store (Vercel → Storage).
+
+Download that file to draw the winner. Each object is one entry (name, email, phone, delivery, address, time). A new entry also emails `johnabiddle@gmail.com` through Resend, from `Hiveborn <onboarding@resend.dev>`.
+
+To remove a test entry, edit that JSON and upload it again over the same pathname (Vercel Blob dashboard, or `vercel blob put` with `--force`). Deleting the file removes every entry, not just the test. The preview test entry, if it is still there, is named **Preview test entry** with email `preview-test@hiveborn.example`.
+
+The line “Through December 31, 10% of all proceeds go to support a local family in need.” lives only in `lib/community-giving.ts`. Set `COMMUNITY_GIVING_ENABLED` to `false` to hide it everywhere.
 
 **In Stripe Dashboard → Developers → Webhooks:**
 

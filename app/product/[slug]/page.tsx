@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { CommunityGivingNote } from '@/app/community-giving';
 import { PickupConversionCta } from '@/app/pickup-conversion-cta';
 import { COPY } from '@/lib/copy';
 import { withPickupCopyLinks } from '@/lib/pickup-maps-link';
@@ -138,6 +139,7 @@ export default async function ProductPage({ params }: Props) {
                 </p>
               )}
               <div className="mt-8">
+                {product.kind === 'honey' && <CommunityGivingNote className="mb-3" />}
                 <AddToCartButton product={product} />
               </div>
             </>

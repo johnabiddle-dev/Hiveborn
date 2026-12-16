@@ -2,8 +2,11 @@ import { CONTACT_EMAIL } from '@/lib/copy';
 
 export const GIVEAWAY_PATH = '/giveaway';
 
-/** Entries close when the drawing starts. US Eastern (EST in December). */
-export const GIVEAWAY_DRAW_AT = '2026-12-20T20:00:00-05:00';
+/** Winner is drawn at this moment. US Eastern (EST in December). */
+export const GIVEAWAY_DRAW_AT = '2026-12-31T20:00:00-05:00';
+
+/** Form entries stay open through 11:59 PM ET on December 31, 2026. */
+export const GIVEAWAY_ENTRIES_CLOSE_AT = '2026-12-31T23:59:59-05:00';
 
 export const GIVEAWAY_HEADING = 'Win a 10 oz honey gift set';
 
@@ -14,18 +17,19 @@ export const GIVEAWAY_RULES = [
   'No purchase necessary.',
   'Winner drawn at random.',
   'One free entry per person through the form.',
-  'Each online order at hiveborn.com that includes a gift set (20 oz gift set or 10 oz gift set), placed through December 20, 2026, counts as 10 entries, automatically, using the name and email on the order. Buyers do not need to fill out the form.',
+  'Form entries stay open through December 31, 2026 at 11:59 PM ET.',
+  'Each online order at hiveborn.com that includes a gift set (20 oz gift set or 10 oz gift set), placed through December 31, 2026, counts as 10 entries, automatically, using the name and email on the order. Buyers do not need to fill out the form.',
   'Orders of only small add-on items (like a dipper) do not earn bonus entries.',
   'Open to Virginia residents 18 and older (we only ship honey within Virginia).',
-  'One winner drawn at random Sunday, December 20, 2026 at 8 PM ET and contacted by email or text.',
+  'One winner drawn at random Thursday, December 31, 2026 at 8 PM ET and contacted by email or text.',
   'Prize: one 10 oz Hiveborn raw honey gift set, mailed within Virginia or picked up in New Market.',
 ] as const;
 
 export const GIVEAWAY_CONFIRMATION =
-  'One winner will be drawn at random on Sunday, December 20, 2026 at 8 PM ET and contacted by email or text.';
+  'One winner will be drawn at random on Thursday, December 31, 2026 at 8 PM ET and contacted by email or text.';
 
 export const GIVEAWAY_CLOSED_MESSAGE =
-  'Entries are closed. One winner is drawn at random on Sunday, December 20, 2026 at 8 PM ET.';
+  'Entries are closed. They stayed open through December 31, 2026 at 11:59 PM ET. One winner is drawn at random on Thursday, December 31, 2026 at 8 PM ET.';
 
 export const GIVEAWAY_BANNER_LINK = 'Enter to win a 10 oz honey gift set';
 
@@ -86,7 +90,7 @@ export type SaveGiveawayResult =
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function giveawayEntriesOpen(now = new Date()): boolean {
-  return now.getTime() < Date.parse(GIVEAWAY_DRAW_AT);
+  return now.getTime() <= Date.parse(GIVEAWAY_ENTRIES_CLOSE_AT);
 }
 
 export function normalizeEmail(value: string): string | null {

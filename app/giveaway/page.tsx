@@ -14,7 +14,7 @@ import {
 
 const title = 'Win a 10 oz honey gift set | Hiveborn';
 const description =
-  'Enter to win one 10 oz Hiveborn raw honey gift set. No purchase necessary. Open to Virginia residents 18 and older. One winner drawn Sunday, December 20, 2026 at 8 PM ET.';
+  'Enter to win one 10 oz Hiveborn raw honey gift set. No purchase necessary. Open to Virginia residents 18 and older. Form entries stay open through December 31, 2026 at 11:59 PM ET. One winner drawn Thursday, December 31, 2026 at 8 PM ET.';
 
 export const dynamic = 'force-dynamic';
 

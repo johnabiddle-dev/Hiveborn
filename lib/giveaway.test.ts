@@ -7,6 +7,7 @@ import { COMMUNITY_GIVING_MESSAGE } from './community-giving';
 import { CONTACT_EMAIL } from './copy';
 import {
   GIVEAWAY_DRAW_AT,
+  GIVEAWAY_ENTRIES_CLOSE_AT,
   GIVEAWAY_ERRORS,
   GIVEAWAY_NOTIFY_EMAIL,
   GIVEAWAY_RULES,
@@ -41,7 +42,11 @@ test('giveaway rules match the drawing and stay clear of other offers', () => {
   assert.match(copy, /do not need to fill out the form/);
   assert.match(copy, /small add-on items \(like a dipper\) do not earn bonus entries/);
   assert.match(copy, /Virginia residents 18 and older/);
-  assert.match(copy, /Sunday, December 20, 2026 at 8 PM ET/);
+  assert.match(copy, /Form entries stay open through December 31, 2026 at 11:59 PM ET/);
+  assert.match(copy, /placed through December 31, 2026/);
+  assert.match(copy, /Thursday, December 31, 2026 at 8 PM ET/);
+  assert.doesNotMatch(copy, /December 20/);
+  assert.doesNotMatch(copy, /Sunday/);
   assert.match(copy, /10 oz Hiveborn raw honey gift set/);
   assert.match(copy, /New Market/);
   for (const line of publicGiveawayCopy()) {
@@ -50,10 +55,10 @@ test('giveaway rules match the drawing and stay clear of other offers', () => {
     }
     assert.doesNotMatch(line, /january|february|march|april|may|june|july|august|september|october|november/i);
     for (const mention of line.match(/december\s+\d+/gi) ?? []) {
-      assert.match(mention, /december\s+20/i, line);
+      assert.match(mention, /december\s+31/i, line);
     }
   }
-  assert.equal(GIVEAWAY_RULES.length, 8);
+  assert.equal(GIVEAWAY_RULES.length, 9);
 });
 
 test('giveaway page sources do not name excluded products or the orders mailbox', () => {
@@ -64,20 +69,24 @@ test('giveaway page sources do not name excluded products or the orders mailbox'
     'app/api/giveaway/route.ts',
     'lib/giveaway.ts',
     'lib/giveaway-store.ts',
+    'README.md',
   ];
   for (const file of files) {
     const text = source(file);
     for (const pattern of FORBIDDEN) {
       assert.doesNotMatch(text, pattern, file);
     }
+    assert.doesNotMatch(text, /December 20/, file);
   }
 });
 
-test('entries are open until Sunday, December 20, 2026 at 8 PM ET', () => {
+test('form entries stay open through December 31, 2026 at 11:59 PM ET', () => {
+  assert.equal(GIVEAWAY_DRAW_AT, '2026-12-31T20:00:00-05:00');
+  assert.equal(GIVEAWAY_ENTRIES_CLOSE_AT, '2026-12-31T23:59:59-05:00');
   assert.equal(giveawayEntriesOpen(new Date('2026-12-16T12:00:00-05:00')), true);
-  assert.equal(giveawayEntriesOpen(new Date('2026-12-20T19:59:00-05:00')), true);
-  assert.equal(giveawayEntriesOpen(new Date(GIVEAWAY_DRAW_AT)), false);
-  assert.equal(giveawayEntriesOpen(new Date('2026-12-21T09:00:00-05:00')), false);
+  assert.equal(giveawayEntriesOpen(new Date('2026-12-31T20:00:00-05:00')), true);
+  assert.equal(giveawayEntriesOpen(new Date('2026-12-31T23:59:59-05:00')), true);
+  assert.equal(giveawayEntriesOpen(new Date('2027-01-01T00:00:00-05:00')), false);
 });
 
 test('email and phone normalize for one-entry matching', () => {

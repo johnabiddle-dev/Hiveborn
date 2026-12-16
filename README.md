@@ -34,7 +34,7 @@ After changing any of these, redeploy.
 
 ## Christmas giveaway
 
-`/giveaway` takes one free form entry per person for a 10 oz honey gift set. An online order that includes a 10 oz or 20 oz gift set, placed through December 20, 2026, counts as 10 entries. Orders of only small add-ons, such as a dipper, do not. Those order entries are not imported here — tally them from the order records at the drawing. Form submissions are stored as one private JSON file:
+`/giveaway` takes one free form entry per person for a 10 oz honey gift set. Form entries stay open through December 31, 2026 at 11:59 PM ET. The winner is drawn at random on Thursday, December 31, 2026 at 8 PM ET. An online order that includes a 10 oz or 20 oz gift set, placed through December 31, 2026, counts as 10 entries. Orders of only small add-ons, such as a dipper, do not. Those order entries are not imported here — tally them from the order records at the drawing. Form submissions are stored as one private JSON file:
 
 `giveaway/2026-christmas/entries.json` in the **hiveborn-giveaway** Blob store (Vercel → Storage).
 

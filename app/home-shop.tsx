@@ -23,6 +23,8 @@ import {
   KEEPERS_RESERVE_ID,
   withCatalogFields,
 } from '@/lib/products';
+import { CommunityGivingNote } from '@/app/community-giving';
+import { GiveawayBanner } from '@/app/giveaway-banner';
 import { InStoreOnlyNotice } from '@/app/in-store-notice';
 import { OrderContactStrip, PickupConversionCta } from '@/app/pickup-conversion-cta';
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_TEL, COPY, PICKUP_LOCATION, PICKUP_TEXT_NOTE, RETURNS_PATH } from '@/lib/copy';
@@ -182,7 +184,10 @@ function GiftGuide({ onAdd }: { onAdd: (product: Product, quantity?: number) => 
         <HolidayHeading id="gift-guide-heading" kicker="Who’s on your list?">
           {COPY.giftGuideHeading}
         </HolidayHeading>
-        <p className="text-center text-zinc-700 mt-4 mb-10 max-w-xl mx-auto leading-relaxed">{COPY.giftGuideIntro}</p>
+        <div className="mx-auto mb-10 mt-4 max-w-xl text-center">
+          <p className="leading-relaxed text-zinc-700">{COPY.giftGuideIntro}</p>
+          <CommunityGivingNote className="mt-3" />
+        </div>
         <div className="grid gap-5 md:grid-cols-3">
           <div className={card}>
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--hb-evergreen)] text-[var(--hb-gold-soft)]">
@@ -564,6 +569,7 @@ export default function HivebornShop({ videos = FALLBACK_SHORTS }: { videos?: re
   return (
     <div className="min-h-screen bg-[var(--hb-cream)]">
       <Hero />
+      <GiveawayBanner />
       <TrustStrip />
 
       {/* Products */}
@@ -571,7 +577,10 @@ export default function HivebornShop({ videos = FALLBACK_SHORTS }: { videos?: re
         <HolidayHeading id="products-heading" kicker={THEME.productsKicker}>
           {THEME.productsHeading}
         </HolidayHeading>
-        <p className="mx-auto mt-4 mb-12 max-w-xl text-center leading-relaxed text-zinc-600">{THEME.productsIntro}</p>
+        <div className="mx-auto mb-12 mt-4 max-w-xl text-center">
+          <p className="leading-relaxed text-zinc-600">{THEME.productsIntro}</p>
+          <CommunityGivingNote className="mt-4" />
+        </div>
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
           {[...showcase, ...otherHoney].map((product, i, all) => (
             <ProductCard

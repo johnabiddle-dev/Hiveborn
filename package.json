@@ -8,11 +8,12 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "NODE_ENV=test npx --yes tsx --test lib/fulfillment.test.ts lib/copy.test.ts lib/shipping.test.ts lib/order-intent.test.ts lib/social.test.ts lib/hive-action.test.tsx lib/bundle.test.ts lib/christmas.test.ts lib/season.test.ts lib/youtube-feed.test.ts lib/album.test.ts lib/returns.test.tsx"
+    "test": "NODE_ENV=test npx --yes tsx --test lib/fulfillment.test.ts lib/copy.test.ts lib/shipping.test.ts lib/order-intent.test.ts lib/social.test.ts lib/hive-action.test.tsx lib/bundle.test.ts lib/christmas.test.ts lib/season.test.ts lib/youtube-feed.test.ts lib/album.test.ts lib/returns.test.tsx lib/giveaway.test.ts lib/community-giving.test.ts"
   },
   "dependencies": {
     "@stripe/stripe-js": "^9.8.0",
     "@vercel/analytics": "^2.0.1",
+    "@vercel/blob": "^2.9.0",
     "lucide-react": "^1.17.0",
     "next": "16.2.9",
     "react": "19.2.4",

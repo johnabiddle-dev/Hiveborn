@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   GIVEAWAY_CONFIRMATION,
   GIVEAWAY_ELIGIBILITY_LABEL,
@@ -22,6 +22,13 @@ export function GiveawayForm() {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
+
+  function editText(setter: (value: string) => void) {
+    return (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      setError('');
+      setter(event.target.value);
+    };
+  }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -97,7 +104,7 @@ export function GiveawayForm() {
           tabIndex={-1}
           autoComplete="off"
           value={company}
-          onChange={(event) => setCompany(event.target.value)}
+          onChange={editText(setCompany)}
         />
       </div>
 
@@ -110,37 +117,35 @@ export function GiveawayForm() {
             autoComplete="name"
             required
             value={name}
-            onChange={(event) => setName(event.target.value)}
+            onChange={editText(setName)}
             className={fieldClass}
           />
         </label>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="grid gap-1.5 text-sm font-medium text-[var(--hb-ink)]">
-            Email
-            <input
-              name="email"
-              type="email"
-              autoComplete="email"
-              inputMode="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              className={fieldClass}
-            />
-          </label>
-          <label className="grid gap-1.5 text-sm font-medium text-[var(--hb-ink)]">
-            Phone
-            <input
-              name="phone"
-              type="tel"
-              autoComplete="tel"
-              inputMode="tel"
-              value={phone}
-              onChange={(event) => setPhone(event.target.value)}
-              className={fieldClass}
-            />
-          </label>
-        </div>
+        <label className="grid gap-1.5 text-sm font-medium text-[var(--hb-ink)]">
+          Email
+          <input
+            name="email"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            value={email}
+            onChange={editText(setEmail)}
+            className={fieldClass}
+          />
+        </label>
+        <label className="grid gap-1.5 text-sm font-medium text-[var(--hb-ink)]">
+          Phone
+          <input
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            inputMode="tel"
+            value={phone}
+            onChange={editText(setPhone)}
+            className={fieldClass}
+          />
+        </label>
         <p className="-mt-1 text-xs text-zinc-500">Email or phone — at least one, so we can reach the winner.</p>
 
         <fieldset className="grid gap-2">
@@ -151,7 +156,10 @@ export function GiveawayForm() {
               name="delivery"
               value="mail"
               checked={delivery === 'mail'}
-              onChange={() => setDelivery('mail')}
+              onChange={() => {
+                setError('');
+                setDelivery('mail');
+              }}
               className="mt-0.5"
             />
             Mail it to me (Virginia address)
@@ -162,7 +170,10 @@ export function GiveawayForm() {
               name="delivery"
               value="pickup"
               checked={delivery === 'pickup'}
-              onChange={() => setDelivery('pickup')}
+              onChange={() => {
+                setError('');
+                setDelivery('pickup');
+              }}
               className="mt-0.5"
             />
             Pick up in New Market
@@ -179,7 +190,7 @@ export function GiveawayForm() {
               autoComplete="street-address"
               placeholder="Street, city, VA, ZIP"
               value={address}
-              onChange={(event) => setAddress(event.target.value)}
+              onChange={editText(setAddress)}
               className={fieldClass}
             />
             <span className="text-xs font-normal text-zinc-500">Virginia addresses only.</span>
@@ -191,7 +202,10 @@ export function GiveawayForm() {
             type="checkbox"
             name="eligible"
             checked={eligible}
-            onChange={(event) => setEligible(event.target.checked)}
+            onChange={(event) => {
+              setError('');
+              setEligible(event.target.checked);
+            }}
             className="mt-0.5"
           />
           {GIVEAWAY_ELIGIBILITY_LABEL}

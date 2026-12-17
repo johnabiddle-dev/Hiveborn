@@ -11,11 +11,13 @@ import {
   GIVEAWAY_ERRORS,
   GIVEAWAY_NOTIFY_EMAIL,
   GIVEAWAY_RULES,
+  classifyContact,
   giveawayEntriesOpen,
   giveawayNotification,
-  isVirginiaAddress,
+  isGiveawayEntry,
   normalizeEmail,
   normalizePhone,
+  parseGiveawayEntries,
   parseGiveawaySubmission,
   publicGiveawayCopy,
   saveGiveawayEntry,
@@ -45,6 +47,7 @@ test('giveaway rules match the drawing and stay clear of other offers', () => {
   assert.match(copy, /Form entries stay open through December 31, 2026 at 11:59 PM ET/);
   assert.match(copy, /placed through December 31, 2026/);
   assert.match(copy, /Thursday, December 31, 2026 at 8 PM ET/);
+  assert.match(copy, /arrange Virginia mailing or New Market pickup/);
   assert.doesNotMatch(copy, /December 20/);
   assert.doesNotMatch(copy, /Sunday/);
   assert.match(copy, /10 oz Hiveborn raw honey gift set/);
@@ -95,68 +98,68 @@ test('email and phone normalize for one-entry matching', () => {
   assert.equal(normalizePhone('(540) 555-0100'), '5405550100');
   assert.equal(normalizePhone('1-540-555-0100'), '5405550100');
   assert.equal(normalizePhone('555-0100'), null);
-  assert.equal(isVirginiaAddress('12 Main St, Richmond, VA 23220'), true);
-  assert.equal(isVirginiaAddress('12 Main St, Richmond, Virginia 23220'), true);
-  assert.equal(isVirginiaAddress('12 Main St, Austin, TX 78701'), false);
+  assert.deepEqual(classifyContact(' Ada@Example.com '), { email: 'ada@example.com', phone: null });
+  assert.deepEqual(classifyContact('(540) 555-0199'), { email: null, phone: '(540) 555-0199' });
+  assert.equal(classifyContact('ada'), null);
+  assert.equal(classifyContact('555-0100'), null);
 });
 
 function submission(overrides: Record<string, unknown> = {}) {
   return {
     name: 'Ada Lovelace',
-    email: 'ada@example.com',
-    phone: '',
-    delivery: 'pickup',
-    address: '',
-    eligible: true,
+    contact: 'ada@example.com',
     company: '',
     ...overrides,
   };
 }
 
-test('submission requires a name and email or phone', () => {
-  assert.equal(parseGiveawaySubmission(submission({ name: '  ' })).honeypot, false);
-  const missing = parseGiveawaySubmission(submission({ name: '  ' }));
-  assert.ok('error' in missing && missing.error === GIVEAWAY_ERRORS.name);
+test('submission takes a name and one email or phone', () => {
+  const missingName = parseGiveawaySubmission(submission({ name: '  ' }));
+  assert.ok('error' in missingName && missingName.error === GIVEAWAY_ERRORS.name);
 
-  const noContact = parseGiveawaySubmission(submission({ email: '', phone: '' }));
+  const noContact = parseGiveawaySubmission(submission({ contact: '' }));
   assert.ok('error' in noContact && noContact.error === GIVEAWAY_ERRORS.contact);
 
-  const badEmail = parseGiveawaySubmission(submission({ email: 'ada' }));
-  assert.ok('error' in badEmail && badEmail.error === GIVEAWAY_ERRORS.email);
+  const badEmail = parseGiveawaySubmission(submission({ contact: 'ada@' }));
+  assert.ok('error' in badEmail && badEmail.error === GIVEAWAY_ERRORS.contact);
 
-  const phoneOnly = parseGiveawaySubmission(submission({ email: '', phone: '540-555-0199' }));
-  assert.ok('draft' in phoneOnly && phoneOnly.draft.phone === '540-555-0199');
-  assert.equal(phoneOnly.honeypot, false);
+  const emailed = parseGiveawaySubmission(submission());
+  assert.ok('draft' in emailed);
+  if (!('draft' in emailed)) return;
+  assert.equal(emailed.draft.email, 'ada@example.com');
+  assert.equal(emailed.draft.phone, null);
+  assert.equal(emailed.draft.delivery, null);
+  assert.equal(emailed.draft.address, null);
+
+  const phoned = parseGiveawaySubmission(submission({ contact: '540-555-0199' }));
+  assert.ok('draft' in phoned && phoned.draft.phone === '540-555-0199' && phoned.draft.email === null);
 });
 
-test('mail requires a Virginia address and pickup does not', () => {
-  const missing = parseGiveawaySubmission(submission({ delivery: 'mail', address: '' }));
-  assert.ok('error' in missing && missing.error === GIVEAWAY_ERRORS.address);
-
-  const otherState = parseGiveawaySubmission(
-    submission({ delivery: 'mail', address: '10 King St, Austin, TX 78701' }),
-  );
-  assert.ok('error' in otherState && otherState.error === GIVEAWAY_ERRORS.virginia);
-
-  const mailed = parseGiveawaySubmission(
-    submission({ delivery: 'mail', address: '10 King St, Richmond, VA 23220' }),
-  );
-  assert.ok('draft' in mailed);
-  if (!('draft' in mailed)) return;
-  assert.equal(mailed.draft.delivery, 'mail');
-  assert.equal(mailed.draft.address, '10 King St, Richmond, VA 23220');
-  assert.equal(mailed.draft.email, 'ada@example.com');
-
-  const pickup = parseGiveawaySubmission(submission());
-  assert.ok('draft' in pickup && pickup.draft.address === null);
-});
-
-test('eligibility is required and a filled honeypot is dropped', () => {
-  const ineligible = parseGiveawaySubmission(submission({ eligible: false }));
-  assert.ok('error' in ineligible && ineligible.error === GIVEAWAY_ERRORS.eligible);
-
+test('a filled honeypot is dropped and older rows still load', () => {
   const bot = parseGiveawaySubmission(submission({ company: 'https://spam.example' }));
   assert.deepEqual(bot, { honeypot: true });
+
+  const older = {
+    id: 'old',
+    createdAt: '2026-12-16T15:00:00.000Z',
+    name: 'Preview test entry',
+    email: 'preview-test@hiveborn.example',
+    phone: '540-555-0100',
+    delivery: 'mail',
+    address: '10 King St, Richmond, VA 23220',
+  };
+  const newer = {
+    id: 'new',
+    createdAt: '2026-12-17T15:00:00.000Z',
+    name: 'New',
+    email: 'new@example.com',
+    phone: null,
+    delivery: null,
+    address: null,
+  };
+  assert.equal(isGiveawayEntry(older), true);
+  assert.equal(isGiveawayEntry(newer), true);
+  assert.equal(parseGiveawayEntries([older, newer]).length, 2);
 });
 
 function memoryStore(initial: GiveawayEntry[] = []): GiveawayStore & { saved: () => GiveawayEntry[] } {
@@ -183,11 +186,33 @@ function draft(overrides: Partial<GiveawayDraft> = {}): GiveawayDraft {
     name: 'Ada Lovelace',
     email: 'ada@example.com',
     phone: null,
-    delivery: 'pickup',
+    delivery: null,
     address: null,
     ...overrides,
   };
 }
+
+test('a new contact still matches an older entry that stored email and phone separately', async () => {
+  const older: GiveawayEntry = {
+    id: 'old',
+    createdAt: '2026-12-16T15:00:00.000Z',
+    name: 'Preview test entry',
+    email: 'preview-test@hiveborn.example',
+    phone: '540-555-0100',
+    delivery: 'pickup',
+    address: null,
+  };
+  const store = memoryStore([older]);
+  const byEmail = await saveGiveawayEntry(draft({ email: 'preview-test@hiveborn.example', phone: null }), store, {
+    id: 'again-email',
+  });
+  assert.equal(byEmail.status, 'duplicate');
+  const byPhone = await saveGiveawayEntry(draft({ email: null, phone: '(540) 555-0100' }), store, {
+    id: 'again-phone',
+  });
+  assert.equal(byPhone.status, 'duplicate');
+  assert.deepEqual(store.saved().map((entry) => entry.id), ['old']);
+});
 
 test('one entry per email or phone, including a retried write', async () => {
   const store = memoryStore();
@@ -266,6 +291,19 @@ test('owner notification goes to the contact address and escapes the entry', () 
   assert.equal(message.replyTo, 'ada@example.com');
   assert.match(message.html, /Ada &lt;script&gt;/);
   assert.match(message.html, /Richmond, VA 23220/);
+  assert.match(message.html, /Mail it to me/);
+  const phoneOnly = giveawayNotification({
+    id: 'id-2',
+    createdAt: '2026-12-17T15:00:00.000Z',
+    name: 'Bea',
+    email: null,
+    phone: '540-555-0199',
+    delivery: null,
+    address: null,
+  });
+  assert.equal(phoneOnly.replyTo, undefined);
+  assert.match(phoneOnly.html, /arrange Virginia mailing or New Market pickup/);
+  assert.doesNotMatch(phoneOnly.html, /Mailing address/);
   assert.doesNotMatch(message.html, /orders@hiveborn\.com/);
   assert.doesNotMatch(`${message.to} ${message.from}`, /orders@hiveborn\.com/);
   assert.doesNotMatch(COMMUNITY_GIVING_MESSAGE, /giveaway/i);

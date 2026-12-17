@@ -1,23 +1,14 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import {
-  GIVEAWAY_CONFIRMATION,
-  GIVEAWAY_ELIGIBILITY_LABEL,
-  GIVEAWAY_ERRORS,
-  type GiveawayDelivery,
-} from '@/lib/giveaway';
+import { GIVEAWAY_CONFIRMATION, GIVEAWAY_ERRORS } from '@/lib/giveaway';
 
 const fieldClass =
   'w-full rounded-2xl border border-[var(--hb-gold)]/40 bg-white p-3 text-base text-[var(--hb-ink)] outline-none focus:border-[var(--hb-gold)]';
 
 export function GiveawayForm() {
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [delivery, setDelivery] = useState<GiveawayDelivery | ''>('');
-  const [address, setAddress] = useState('');
-  const [eligible, setEligible] = useState(false);
+  const [contact, setContact] = useState('');
   const [company, setCompany] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -32,20 +23,8 @@ export function GiveawayForm() {
       setError(GIVEAWAY_ERRORS.name);
       return;
     }
-    if (!email.trim() && !phone.trim()) {
+    if (!contact.trim()) {
       setError(GIVEAWAY_ERRORS.contact);
-      return;
-    }
-    if (delivery !== 'mail' && delivery !== 'pickup') {
-      setError(GIVEAWAY_ERRORS.delivery);
-      return;
-    }
-    if (delivery === 'mail' && address.trim().length < 10) {
-      setError(GIVEAWAY_ERRORS.address);
-      return;
-    }
-    if (!eligible) {
-      setError(GIVEAWAY_ERRORS.eligible);
       return;
     }
 
@@ -54,15 +33,7 @@ export function GiveawayForm() {
       const response = await fetch('/api/giveaway', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name,
-          email,
-          phone,
-          delivery,
-          address: delivery === 'mail' ? address : '',
-          eligible,
-          company,
-        }),
+        body: JSON.stringify({ name, contact, company }),
       });
       const payload = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
       if (!response.ok || !payload?.ok) {
@@ -114,87 +85,17 @@ export function GiveawayForm() {
             className={fieldClass}
           />
         </label>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="grid gap-1.5 text-sm font-medium text-[var(--hb-ink)]">
-            Email
-            <input
-              name="email"
-              type="email"
-              autoComplete="email"
-              inputMode="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              className={fieldClass}
-            />
-          </label>
-          <label className="grid gap-1.5 text-sm font-medium text-[var(--hb-ink)]">
-            Phone
-            <input
-              name="phone"
-              type="tel"
-              autoComplete="tel"
-              inputMode="tel"
-              value={phone}
-              onChange={(event) => setPhone(event.target.value)}
-              className={fieldClass}
-            />
-          </label>
-        </div>
-        <p className="-mt-1 text-xs text-zinc-500">Email or phone — at least one, so we can reach the winner.</p>
-
-        <fieldset className="grid gap-2">
-          <legend className="text-sm font-medium text-[var(--hb-ink)]">How should we get the prize to you?</legend>
-          <label className="flex items-start gap-2.5 text-sm leading-snug text-zinc-700">
-            <input
-              type="radio"
-              name="delivery"
-              value="mail"
-              checked={delivery === 'mail'}
-              onChange={() => setDelivery('mail')}
-              className="mt-0.5"
-            />
-            Mail it to me (Virginia address)
-          </label>
-          <label className="flex items-start gap-2.5 text-sm leading-snug text-zinc-700">
-            <input
-              type="radio"
-              name="delivery"
-              value="pickup"
-              checked={delivery === 'pickup'}
-              onChange={() => setDelivery('pickup')}
-              className="mt-0.5"
-            />
-            Pick up in New Market
-          </label>
-        </fieldset>
-
-        {delivery === 'mail' && (
-          <label className="grid gap-1.5 text-sm font-medium text-[var(--hb-ink)]">
-            Mailing address
-            <textarea
-              name="address"
-              rows={3}
-              required
-              autoComplete="street-address"
-              placeholder="Street, city, VA, ZIP"
-              value={address}
-              onChange={(event) => setAddress(event.target.value)}
-              className={fieldClass}
-            />
-            <span className="text-xs font-normal text-zinc-500">Virginia addresses only.</span>
-          </label>
-        )}
-
-        <label className="flex items-start gap-2.5 text-sm leading-snug text-zinc-700">
+        <label className="grid gap-1.5 text-sm font-medium text-[var(--hb-ink)]">
+          Email or phone
           <input
-            type="checkbox"
-            name="eligible"
-            checked={eligible}
-            onChange={(event) => setEligible(event.target.checked)}
-            className="mt-0.5"
+            name="contact"
+            type="text"
+            autoComplete="on"
+            required
+            value={contact}
+            onChange={(event) => setContact(event.target.value)}
+            className={fieldClass}
           />
-          {GIVEAWAY_ELIGIBILITY_LABEL}
         </label>
       </div>
 

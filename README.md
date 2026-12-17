@@ -38,7 +38,7 @@ After changing any of these, redeploy.
 
 `giveaway/2026-christmas/entries.json` in the **hiveborn-giveaway** Blob store (Vercel → Storage).
 
-Download that file to draw the winner. Each object is one entry (name, email, phone, delivery, address, time). A new entry also emails `johnabiddle@gmail.com` through Resend, from `Hiveborn <onboarding@resend.dev>`.
+Download that file to draw the form entries. The form asks for a name and one contact, an email address or a phone number. Each object still has name, email, phone, delivery, address, and time. New rows fill email or phone and leave delivery and address empty. Older rows may still have a delivery choice and a mailing address. A new entry also emails `johnabiddle@gmail.com` through Resend, from `Hiveborn <onboarding@resend.dev>`. When the entrant gave an email, that address is the reply-to.
 
 To remove a test entry, edit that JSON and upload it again over the same pathname (Vercel Blob dashboard, or `vercel blob put` with `--force`). Deleting the file removes every entry, not just the test. The preview test entry, if it is still there, is named **Preview test entry** with email `preview-test@hiveborn.example`.
 

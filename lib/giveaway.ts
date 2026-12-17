@@ -11,7 +11,7 @@ export const GIVEAWAY_ENTRIES_CLOSE_AT = '2026-12-31T23:59:59-05:00';
 export const GIVEAWAY_HEADING = 'Win a 10 oz honey gift set';
 
 export const GIVEAWAY_INTRO =
-  'One 10 oz Hiveborn raw honey gift set. We mail it within Virginia, or you can pick it up in New Market.';
+  'One 10 oz Hiveborn raw honey gift set. We’ll contact the winner to arrange mailing in Virginia or pickup in New Market.';
 
 export const GIVEAWAY_RULES = [
   'No purchase necessary.',
@@ -21,12 +21,12 @@ export const GIVEAWAY_RULES = [
   'Each online order at hiveborn.com that includes a gift set (20 oz gift set or 10 oz gift set), placed through December 31, 2026, counts as 10 entries, automatically, using the name and email on the order. Buyers do not need to fill out the form.',
   'Orders of only small add-on items (like a dipper) do not earn bonus entries.',
   'Open to Virginia residents 18 and older (we only ship honey within Virginia).',
-  'One winner drawn at random Thursday, December 31, 2026 at 8 PM ET and contacted by email or text.',
+  'One winner drawn at random Thursday, December 31, 2026 at 8 PM ET and contacted by email or text to arrange Virginia mailing or New Market pickup.',
   'Prize: one 10 oz Hiveborn raw honey gift set, mailed within Virginia or picked up in New Market.',
 ] as const;
 
 export const GIVEAWAY_CONFIRMATION =
-  'One winner will be drawn at random on Thursday, December 31, 2026 at 8 PM ET and contacted by email or text.';
+  'One winner will be drawn at random on Thursday, December 31, 2026 at 8 PM ET. We’ll contact you by email or text to arrange Virginia mailing or New Market pickup.';
 
 export const GIVEAWAY_CLOSED_MESSAGE =
   'Entries are closed. They stayed open through December 31, 2026 at 11:59 PM ET. One winner is drawn at random on Thursday, December 31, 2026 at 8 PM ET.';
@@ -34,8 +34,6 @@ export const GIVEAWAY_CLOSED_MESSAGE =
 export const GIVEAWAY_BANNER_LINK = 'Enter to win a 10 oz honey gift set';
 
 export const GIVEAWAY_BANNER_DETAIL = '— mailed in Virginia, or pickup in New Market.';
-
-export const GIVEAWAY_ELIGIBILITY_LABEL = 'I am a Virginia resident and I am 18 or older.';
 
 export const GIVEAWAY_DUPLICATE_MESSAGE = 'You’re already entered. One free form entry per person.';
 
@@ -46,13 +44,7 @@ export const GIVEAWAY_FROM = 'Hiveborn <onboarding@resend.dev>';
 
 export const GIVEAWAY_ERRORS = {
   name: 'Please enter your name.',
-  contact: 'Enter an email or a phone number so we can reach you.',
-  email: 'That email doesn’t look right.',
-  phone: 'Enter a phone number with an area code.',
-  delivery: 'Choose mail or pickup in New Market.',
-  address: 'Enter the Virginia address where we should mail the gift set.',
-  virginia: 'Honey only ships within Virginia. Include a Virginia address.',
-  eligible: 'Please confirm you are a Virginia resident and 18 or older.',
+  contact: 'Enter an email address or a phone number with an area code.',
   save: 'We couldn’t save your entry. Please try again.',
   unavailable: 'Entries are temporarily unavailable. Please try again in a little while.',
   badRequest: 'Please try that again.',
@@ -64,7 +56,8 @@ export interface GiveawayDraft {
   name: string;
   email: string | null;
   phone: string | null;
-  delivery: GiveawayDelivery;
+  /** Null on new entries. Older rows may still say mail or pickup. */
+  delivery: GiveawayDelivery | null;
   address: string | null;
 }
 
@@ -108,8 +101,16 @@ export function normalizePhone(value: string | null | undefined): string | null 
   return null;
 }
 
-export function isVirginiaAddress(address: string): boolean {
-  return /\bvirginia\b/i.test(address) || /\bva\b/i.test(address);
+/** One contact box: an address with @ is an email; anything else is a phone. */
+export function classifyContact(value: string): { email: string | null; phone: string | null } | null {
+  const raw = value.trim();
+  if (!raw || raw.length > 200) return null;
+  if (raw.includes('@')) {
+    const email = normalizeEmail(raw);
+    return email ? { email, phone: null } : null;
+  }
+  if (!normalizePhone(raw)) return null;
+  return { email: null, phone: raw };
 }
 
 export function sameEntrant(a: Pick<GiveawayDraft, 'email' | 'phone'>, b: Pick<GiveawayDraft, 'email' | 'phone'>): boolean {
@@ -130,40 +131,14 @@ export function parseGiveawaySubmission(body: unknown): GiveawayParseResult {
   const name = readString(record.name);
   if (!name || name.length > 120) return { honeypot: false, error: GIVEAWAY_ERRORS.name };
 
-  const emailRaw = readString(record.email);
-  const phoneRaw = readString(record.phone);
-  let email: string | null = null;
-  let phone: string | null = null;
+  const contactRaw = readString(record.contact) || readString(record.email) || readString(record.phone);
+  const contact = classifyContact(contactRaw);
+  if (!contact) return { honeypot: false, error: GIVEAWAY_ERRORS.contact };
 
-  if (emailRaw) {
-    email = normalizeEmail(emailRaw);
-    if (!email) return { honeypot: false, error: GIVEAWAY_ERRORS.email };
-  }
-  if (phoneRaw) {
-    if (!normalizePhone(phoneRaw)) return { honeypot: false, error: GIVEAWAY_ERRORS.phone };
-    phone = phoneRaw;
-  }
-  if (!email && !phone) return { honeypot: false, error: GIVEAWAY_ERRORS.contact };
-
-  const delivery = record.delivery;
-  if (delivery !== 'mail' && delivery !== 'pickup') {
-    return { honeypot: false, error: GIVEAWAY_ERRORS.delivery };
-  }
-
-  let address: string | null = null;
-  if (delivery === 'mail') {
-    address = readString(record.address);
-    if (address.length < 10 || address.length > 400) {
-      return { honeypot: false, error: GIVEAWAY_ERRORS.address };
-    }
-    if (!isVirginiaAddress(address)) {
-      return { honeypot: false, error: GIVEAWAY_ERRORS.virginia };
-    }
-  }
-
-  if (record.eligible !== true) return { honeypot: false, error: GIVEAWAY_ERRORS.eligible };
-
-  return { honeypot: false, draft: { name, email, phone, delivery, address } };
+  return {
+    honeypot: false,
+    draft: { name, ...contact, delivery: null, address: null },
+  };
 }
 
 export function isGiveawayEntry(value: unknown): value is GiveawayEntry {
@@ -175,7 +150,7 @@ export function isGiveawayEntry(value: unknown): value is GiveawayEntry {
     typeof entry.name === 'string' &&
     (entry.email === null || typeof entry.email === 'string') &&
     (entry.phone === null || typeof entry.phone === 'string') &&
-    (entry.delivery === 'mail' || entry.delivery === 'pickup') &&
+    (entry.delivery === 'mail' || entry.delivery === 'pickup' || entry.delivery === null) &&
     (entry.address === null || typeof entry.address === 'string')
   );
 }
@@ -229,8 +204,14 @@ export function giveawayNotification(entry: GiveawayEntry): {
   html: string;
 } {
   const delivery =
-    entry.delivery === 'mail' ? 'Mail it to me (Virginia address)' : 'Pick up in New Market';
-  const address = entry.address ? escapeHtml(entry.address).replace(/\n/g, '<br>') : '—';
+    entry.delivery === 'mail'
+      ? 'Mail it to me (Virginia address)'
+      : entry.delivery === 'pickup'
+        ? 'Pick up in New Market'
+        : 'Contact them to arrange Virginia mailing or New Market pickup';
+  const addressLine = entry.address
+    ? `<p><strong>Mailing address:</strong><br>${escapeHtml(entry.address).replace(/\n/g, '<br>')}</p>`
+    : '';
   const subjectName = entry.name.replace(/[\r\n]+/g, ' ').slice(0, 80);
   return {
     from: GIVEAWAY_FROM,
@@ -244,7 +225,7 @@ export function giveawayNotification(entry: GiveawayEntry): {
         <p><strong>Email:</strong> ${entry.email ? escapeHtml(entry.email) : '—'}</p>
         <p><strong>Phone:</strong> ${entry.phone ? escapeHtml(entry.phone) : '—'}</p>
         <p><strong>Delivery:</strong> ${delivery}</p>
-        <p><strong>Mailing address:</strong><br>${address}</p>
+        ${addressLine}
         <p><strong>Entered:</strong> ${escapeHtml(entry.createdAt)}</p>
         <p style="color: #666; font-size: 12px;">Entry id ${escapeHtml(entry.id)}. The full list is the private Blob file giveaway/2026-christmas/entries.json in the hiveborn-giveaway store.</p>
       </div>
@@ -262,7 +243,6 @@ export function publicGiveawayCopy(): string[] {
     GIVEAWAY_CLOSED_MESSAGE,
     GIVEAWAY_BANNER_LINK,
     GIVEAWAY_BANNER_DETAIL,
-    GIVEAWAY_ELIGIBILITY_LABEL,
     GIVEAWAY_DUPLICATE_MESSAGE,
     ...Object.values(GIVEAWAY_ERRORS),
   ];
